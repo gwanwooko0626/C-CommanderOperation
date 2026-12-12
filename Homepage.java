@@ -1,31 +1,14 @@
-FROM eclipse-temurin:21-jdk-alpine
-WORKDIR /app
-ENV TZ=Asia/Seoul
-COPY Homepage.java .
-RUN javac -encoding UTF-8 Homepage.java
-EXPOSE 8080
-CMD ["java", "-Dfile.encoding=UTF-8", "Homepage"]
-
-import java.io.IOException;
-import java.io.OutputStream;
+import com.sun.net.httpserver.HttpServer;
+import com.sun.net.httpserver.HttpExchange;
+import java.io.*;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.nio.file.*;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-
-import com.sun.net.httpserver.HttpExchange;
+import java.util.*;
+import java.util.concurrent.*;
 
 public class Homepage {
 
@@ -33,7 +16,7 @@ public class Homepage {
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
     private static final String DATA_FILE = "commander_24h_storage.json";
 
-    private static String latestNotice = "v0.1.0 정식 업데이트: [O] 다음웨이브 적 감지, [Y] 지형 매칭, [T] 복소평면 전술 핀이 배포되었습니다!";
+    private static String latestNotice = "v0.1.0 Update: [O] Wave Intel, [Y] Map Match, [T] Tactical Pins Deployed!";
     private static String latestVersion = "v0.1.0";
 
     private static final Map<String, String> activeSessions = new ConcurrentHashMap<>();
@@ -58,7 +41,7 @@ public class Homepage {
     }
 
     private static void initDefaultData() {
-        activeSessions.put("Admin_Commander(나)", "COMMANDING");
+        activeSessions.put("Admin_Commander(Me)", "COMMANDING");
         activeSessions.put("PODO_Advisor", "COMMUNITY");
         activeSessions.put("Tactician_K", "COMMANDING");
         activeSessions.put("VoidHunter", "COMMANDING");
@@ -81,7 +64,7 @@ public class Homepage {
             ZonedDateTime nowKst = ZonedDateTime.now(KST);
             if (nowKst.getHour() == 0 && nowKst.getMinute() == 0) {
                 chatMessages.clear();
-                chatMessages.add(new String[]{"전략 & 컨설팅", "SYSTEM [KST 00:00]", "한국시간 자정이 되어 어제의 대화 기록이 초기화되었습니다. 별표 요약본이 이메일로 발송되었습니다.", "false"});
+                chatMessages.add(new String[]{"전략 & 컨설팅", "SYSTEM [KST 00:00]", "한국시간 자정이 되어 어제의 대화 기록이 초기화되었습니다.", "false"});
                 save24hSnapshot();
             }
         }, 1, 1, TimeUnit.MINUTES);
@@ -202,3 +185,4 @@ public class Homepage {
         StringBuilder h = new StringBuilder();
         h.append("<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'><title>CommanderOperation</title><style>");
         h.append(":root{--bg:#06060a;--panel:#101018;--border:#232332;--accent:#ff9900;--cyan:#00ffcc;--text:#eef2f6;}");
+        h.append("*{box-sizing:border-box;margin:0;padding:0;}body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;overflow-x:hidden;background-image:radial-gradient(#1a1a28 1px,transparent 1px);background-size:28px 28px;}");
