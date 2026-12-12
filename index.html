@@ -203,3 +203,11 @@
 </script>
 </body>
 </html>
+  function setLang() {
+    const l = document.getElementById('lang').value;
+    document.getElementById('pwMsg').innerText = (l === 'KO') ? '결제를 해야 같이 대화를 나눌 수 있습니다.' : 'You must subscribe to join live chats.';
+    document.getElementById('jbtn').innerText = (l === 'KO') ? '참여하기' : 'Join Now';
+  }
+</script>
+</body>
+</html>
