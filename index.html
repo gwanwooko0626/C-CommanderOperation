@@ -149,3 +149,19 @@
     document.getElementById('verifyMsg').innerText = "로블록스 서버 조회 중...";
     fetch('/api/roblox/lookup', { method: 'POST', body: 'username=' + encodeURIComponent(name) })
       .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.code) {
+          document.getElementById('issuedCode').innerText = data.code;
+          document.getElementById('verifyStep2').style.display = 'block';
+          document.getElementById('verifyMsg').innerText = '';
+        } else {
+          document.getElementById('verifyMsg').innerText = data.message || '계정 조회에 실패했습니다.';
+        }
+      })
+      .catch(function() {
+        document.getElementById('verifyMsg').innerText = '계정 조회에 실패했습니다. 다시 시도해 주세요.';
+      });
+  }
+</script>
+</body>
+</html>
