@@ -12,21 +12,16 @@ import java.util.concurrent.*;
 
 public class Homepage {
 
-   private static final int PORT = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
+    private static final int PORT = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
     private static final String DATA_FILE = "commander_24h_storage.json";
 
-    // 24시간 무중단 상태 데이터 (내 컴퓨터가 꺼져도 파일/클라우드 볼륨에 영구 보관)
     private static String latestNotice = "v0.1.0 정식 업데이트: [O] 다음웨이브 적 감지, [Y] 지형 매칭, [T] 복소평면 전술 핀이 배포되었습니다!";
     private static String latestVersion = "v0.1.0";
 
-    // 실시간 동시접속 텔레메트리 (Admin Zone 그래프용)
     private static final Map<String, String> activeSessions = new ConcurrentHashMap<>();
     private static final List<int[]> telemetryHistory = Collections.synchronizedList(new ArrayList<>());
-
-    // 채팅 및 아카이브 데이터
     private static final List<String[]> chatMessages = Collections.synchronizedList(new ArrayList<>());
-    private static final List<Map<String, Object>> archives = Collections.synchronizedList(new ArrayList<>());
 
     public static void main(String[] args) throws Exception {
         initDefaultData();
@@ -42,12 +37,7 @@ public class Homepage {
 
         server.setExecutor(Executors.newCachedThreadPool());
         server.start();
-
-        System.out.println("==========================================================");
-        System.out.println(" CommanderOperation 24/7 Java Web Server ONLINE!");
-        System.out.println(" 접속 주소: http://localhost:" + PORT);
-        System.out.println(" 운영자 Admin Zone (AZ) 암호: admin1234");
-        System.out.println("==========================================================");
+        System.out.println("CommanderOperation 24/7 Server ONLINE on port " + PORT);
     }
 
     private static void initDefaultData() {
@@ -65,11 +55,9 @@ public class Homepage {
         chatMessages.add(new String[]{"전략 & 컨설팅", "Tactician_K [TDS Lv.510 | 🏅Daily x4]", "폴른 후반에는 딜러 풀업보다 DJ와 커맨더 3레벨 먼저 맞추는 게 총 DPS가 훨씬 높습니다.", "true"});
         chatMessages.add(new String[]{"Talking with Pro (T.w.P)", "PODO_Advisor [TDS Lv.720 | 👑2026 LEGEND | 🏆Monthly x5]", "하드코어 25웨이브 전에 은신 감지 타워 평균 티어를 3 이상으로 유지하세요.", "true"});
         chatMessages.add(new String[]{"Helping Party (H.P.)", "VoidHunter [TDS Lv.450 | 🏅Daily x2]", "하드코어 트리오 파티 구합니다 (2/3) - 코드: CMD-7741", "false"});
-
         save24hSnapshot();
     }
 
-    // 매일 한국시간(KST) 00:00 자정 대화 초기화 및 데일리 우승자 정산 스케줄러
     private static void startKstMidnightScheduler() {
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
         scheduler.scheduleAtFixedRate(() -> {
@@ -82,7 +70,6 @@ public class Homepage {
         }, 1, 1, TimeUnit.MINUTES);
     }
 
-    // Admin Zone(AZ) 실시간 3대 그래프 데이터 샘플러
     private static void startTelemetrySampler() {
         ScheduledExecutorService sampler = Executors.newSingleThreadScheduledExecutor();
         sampler.scheduleAtFixedRate(() -> {
@@ -105,7 +92,7 @@ public class Homepage {
     private static void handleHeartbeat(HttpExchange ex) throws IOException {
         String query = ex.getRequestURI().getQuery();
         if (query != null) {
-            String user = "Guest_" + System.currentTimeMillis() % 1000;
+            String user = "Guest_" + (System.currentTimeMillis() % 1000);
             String status = "COMMANDING";
             for (String p : query.split("&")) {
                 String[] kv = p.split("=");
@@ -188,17 +175,18 @@ public class Homepage {
         try (OutputStream os = ex.getResponseBody()) { os.write(bytes); }
     }
 
-    /**
-     * @param ex
-     * @throws IOException
-     */
-    private static void handleHomePage(final HttpExchange ex) throws IOException {
-        String html = """
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<title>CommanderOperation // 24/7 Tactical Platform</title>
-<style>
-  :root { --bg:#06060a; --panel:#101018; --border:#232332; --accent:#ff9900; --cyan:#00ffcc; --text:#eef2f6; }
-  * { box-sizing:border-box; margin:0; padding:0; }
+    private static void handleHomePage(HttpExchange ex) throws IOException {
+        String html = getHtmlPage();
+        byte[] bytes = html.getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+        ex.sendResponseHeaders(200, bytes.length);
+        try (OutputStream os = ex.getResponseBody()) { os.write(bytes); }
+    }
+
+    private static String getHtmlPage() {
+        return "<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'>"
+            + "<title>CommanderOperation // 24/7 Tactical Platform</title>"
+            + "<style>"
+            + ":root{--bg:#06060a;--panel:#101018;--border:#232332;--accent:#ff9900;--cyan:#00ffcc;--text:#eef2f6;}"
+            + "*{box-sizing:border-box;margin:0;padding:0;}"
+            + "body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;overflow-x:hidden;background-image:radial-gradient(#1a1a28 1px,transparent 1px);background-size:28px 28px;}"
