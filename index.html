@@ -3,77 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <title>CommanderOperation</title>
-<link id="fav" rel="icon" type="image/png" href="">
+<link id="fav" rel="icon" type="image/png">
 <style>
   body{background:#06060a;color:#eef2f6;font-family:sans-serif;margin:0}
-  .hdr{position:sticky;top:0;z-index:20;background:#0c0c14;border-bottom:1px solid #232332;padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
+  .hdr{background:#0c0c14;border-bottom:1px solid #232332;padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
   .logo{font-family:'Times New Roman',serif;font-style:italic;font-weight:bold;font-size:28px;color:#fff;cursor:pointer;transform:skewX(-8deg)}.logo:hover{color:#FFD700}
   .ntc{background:#221706;color:#ffd166;padding:8px 24px;font-family:monospace;font-size:13px;border-bottom:1px solid #553800;display:flex;justify-content:space-between}
-  .gvg{background:linear-gradient(90deg,#1a0b2e,#3b0764,#1a0b2e);color:#00ffcc;padding:9px 24px;font-family:monospace;font-size:13px;font-weight:bold;border-bottom:1px solid #7e22ce;display:flex;justify-content:space-between;cursor:pointer}
-  .nav{display:none;background:#0e0e16;padding:10px 24px;gap:10px;border-bottom:1px solid #232332;flex-wrap:wrap}.nav.on{display:flex}
-  .pill{background:#1a1a26;color:#ccc;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer}.pill.sel,.pill:hover{background:#ff9900;color:#000}
-  .hero{text-align:center;padding:80px 20px 60px;border-bottom:1px solid #181824;background:radial-gradient(circle at center,#121524 0%,#06060a 75%)}
-  .join{background:transparent;color:#fff;border:2px solid #fff;padding:14px 52px;font-size:18px;font-weight:bold;border-radius:8px;cursor:pointer;transition:0.25s}.join:hover{background:#fff;color:#000}
-  .wrap{max-width:860px;margin:36px auto;padding:0 20px 80px}
-  .card{background:#11111a;border:1px solid #242436;border-radius:14px;padding:30px;margin-bottom:24px}
-  .modal{display:none;position:fixed;inset:0;background:rgba(4,6,12,0.88);justify-content:center;align-items:center;z-index:60}.modal.on{display:flex}
-  .mbox{position:relative;background:#131624;border:1px solid #00ffcc;padding:26px;border-radius:14px;width:430px;max-width:92vw}
-  .close-x{position:absolute;top:12px;right:16px;background:transparent;border:none;color:#8892a4;font-size:20px;font-weight:bold;cursor:pointer}.close-x:hover{color:#ff2a55}
+  .nav{display:none;background:#0e0e16;padding:10px 24px;gap:10px;border-bottom:1px solid #232332}.nav.on{display:flex}
+  .pill{background:#1a1a26;color:#ccc;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer}.pill.sel{background:#ff9900;color:#000}
+  .hero{text-align:center;padding:80px 20px;background:radial-gradient(circle at center,#121524 0%,#06060a 75%)}
+  .join{background:transparent;color:#fff;border:2px solid #fff;padding:14px 52px;font-size:18px;font-weight:bold;border-radius:8px;cursor:pointer}.join:hover{background:#fff;color:#000}
+  .wrap{max-width:840px;margin:20px auto;padding:0 20px 60px}.card{background:#11111a;border:1px solid #242436;border-radius:12px;padding:24px;margin-bottom:20px}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);justify-content:center;align-items:center;z-index:60}.modal.on{display:flex}
+  .mbox{position:relative;background:#131624;border:1px solid #00ffcc;padding:26px;border-radius:14px;width:400px}
+  .xbtn{position:absolute;top:12px;right:16px;background:none;border:none;color:#aaa;font-size:20px;cursor:pointer}.xbtn:hover{color:#ff2a55}
   .inp{width:100%;box-sizing:border-box;background:#080a10;border:1px solid #2b3248;color:#fff;padding:10px;border-radius:6px;margin-bottom:10px}
-  .nextbtn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;font-size:15px;background:#00e676;color:#000;cursor:pointer}.nextbtn:hover{background:#ff2a55;color:#fff}
-  .dash{display:none;max-width:1080px;margin:20px auto;padding:0 20px}.dash.on{display:block}
+  .btn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;background:#00e676;color:#000;cursor:pointer}
+  .dash{display:none;max-width:1000px;margin:20px auto;padding:0 20px}.dash.on{display:block}
   .panel{background:#11111a;border:1px solid #242436;border-radius:12px;padding:22px}
-  .paywall{position:fixed;right:-340px;top:140px;width:290px;background:#fff;color:#000;padding:22px;border-radius:12px 0 0 12px;box-shadow:-8px 8px 30px rgba(0,0,0,0.8);transition:0.35s;z-index:40}.paywall.on{right:0}
-  .tier{background:#0c0f1a;border:1px solid #2b3248;border-radius:8px;padding:11px;margin-bottom:8px;cursor:pointer}.tier.act{border-color:#FFD700;background:#1b1829}
-  .co-icon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:10px;background:#08080a;border:2px solid #D4AF37;color:#FFD700;font-family:'Times New Roman',serif;font-style:italic;font-weight:bold;font-size:22px}
+  .pw{position:fixed;right:-340px;top:130px;width:280px;background:#fff;color:#000;padding:20px;border-radius:12px 0 0 12px;transition:0.3s;z-index:40}.pw.on{right:0}
 </style>
 </head>
 <body>
 <div class="hdr">
-  <div class="logo" onclick="goMain()">CommanderOperation</div>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    <span id="cpBadge" style="display:none;background:#1c1917;border:1px solid #FFD700;color:#FFD700;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:12px">1,000 CP</span>
-    <span id="ubadge" style="font-family:monospace;color:#00ffcc;font-size:12px"></span>
-    <span id="clk" style="font-family:monospace;color:#00ffcc;font-size:12px"></span>
-    <select id="lang" onchange="setLang()" style="background:#181824;color:#fff;border:1px solid #333;padding:5px;border-radius:6px">
-      <option value="KO">한국어</option><option value="EN">English</option><option value="JA">日本語</option><option value="ZH">中文</option><option value="ES">Español</option>
-    </select>
-    <button id="logoutBtn" onclick="doLogout()" style="display:none;background:#2b141a;color:#ff6688;border:1px solid #ff2a55;padding:5px 10px;border-radius:6px;cursor:pointer">로그아웃</button>
-    <button onclick="openAZ()" style="background:#1c1226;color:#c77dff;border:1px solid #5a189a;padding:6px 12px;border-radius:6px;font-weight:bold;cursor:pointer">Admin Zone (AZ)</button>
+  <div class="logo" onclick="clickLogo()">CommanderOperation</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span id="cpB" style="display:none;color:#FFD700;font-family:monospace;font-weight:bold">1,000 CP</span>
+    <span id="uB" style="color:#00ffcc;font-family:monospace;font-size:12px"></span>
+    <span id="clk" style="color:#00ffcc;font-family:monospace;font-size:12px"></span>
+    <select id="lang" onchange="chgLang()" style="background:#181824;color:#fff;border:1px solid #333;padding:4px;border-radius:4px"><option value="KO">한국어</option><option value="EN">English</option></select>
+    <button id="outB" onclick="logout()" style="display:none;background:#2b141a;color:#ff6688;border:1px solid #ff2a55;padding:4px 8px;border-radius:4px;cursor:pointer">로그아웃</button>
+    <button onclick="openAZ()" style="background:#1c1226;color:#c77dff;border:1px solid #5a189a;padding:6px 10px;border-radius:6px;cursor:pointer">Admin Zone (AZ)</button>
   </div>
 </div>
-<div class="ntc"><span id="ntc">[v0.2.0] CommanderOperation 24/7 가동 중</span><span>5-GAME: TDS · TDX · TTD · RTD · LTD</span></div>
-<div class="gvg" onclick="if(login)goTab('Tournament');else openSign()"><span>[AC SUMMER FESTIVAL] Group vs Group (G.v.G) 모의 CP 옵션 대회 개최 임박!</span><span>D-29 14:22:08</span></div>
+<div class="ntc"><span id="ntc">로딩 중...</span><span>5-GAME: TDS·TDX·TTD·RTD·LTD</span></div>
 <div class="nav" id="nav">
-  <button class="pill sel" id="p-Community" onclick="goTab('Community')">Community</button>
-  <button class="pill" id="p-Commanding" onclick="goTab('Commanding')">Commanding</button>
-  <button class="pill" id="p-Exchange" onclick="goTab('Exchange')">의견 거래소</button>
-  <button class="pill" id="p-Tournament" onclick="goTab('Tournament')">대회 (G.v.G/HCDC)</button>
-  <button class="pill" id="p-Ranking" onclick="goTab('Ranking')">Ranking</button>
+  <button class="pill sel" id="t-c" onclick="tab('c')">Community</button>
+  <button class="pill" id="t-m" onclick="tab('m')">Commanding</button>
+  <button class="pill" id="t-e" onclick="tab('e')">의견 거래소</button>
+  <button class="pill" id="t-g" onclick="tab('g')">대회 (G.v.G/HCDC)</button>
 </div>
 <div id="land">
-  <div class="hero">
-    <h1 style="font-size:40px;margin:0 0 14px 0">Welcome to Commander Operation</h1>
-    <p style="color:#9ca3af;margin:0 0 28px 0">5대 타워 디펜스(TDS · TDX · TTD · RTD · LTD) 초저지연 퀀트 전술 사령부</p>
-    <button class="join" id="jbtn" onclick="openSign()">가입하기</button>
-  </div>
+  <div class="hero"><h1>Welcome to Commander Operation</h1><p>5대 타워 디펜스 초저지연 퀀트 전술 사령부</p><button class="join" id="jbtn" onclick="openSign()">가입하기</button></div>
   <div class="wrap">
     <div class="card"><h2 style="color:#ff9900">커뮤니티 (Community)</h2><p>자신과 비슷한 사람 또는 높은 사람들과 이야기를 하며 경험부터 파티를 맺어 기지를 디펜스해보는 액티비티입니다.</p></div>
     <div class="card"><h2 style="color:#FFD700">CP &amp; 의견 거래소 (CALL / PUT)</h2><p>TOP 3 업데이트 제안에 CP를 투자하고 채택 또는 기각 예측 적중 시 +20% 수익을 배당받습니다.</p></div>
-    <div class="card"><h2 style="color:#00ffcc">오퍼레이션 코드 (Operation Code)</h2><p>디펜스 게임의 데이터를 압축시켜 5개의 게임(TDS · TDX · TTD · RTD · LTD)에도 실행할 수 있는 프로그래밍입니다.</p></div>
+    <div class="card"><h2 style="color:#00ffcc">오퍼레이션 코드 (Operation Code)</h2><p>디펜스 게임의 데이터를 압축시켜 5개의 게임에도 실행할 수 있는 프로그래밍입니다.</p></div>
   </div>
 </div>
 <div class="dash" id="dash">
-  <div class="paywall" id="pw"><div style="color:#7b2cbf;font-weight:bold;font-size:12px">UPGRADE REQUIRED</div><h3 id="pwMsg" style="margin:10px 0">결제를 해야 같이 대화를 나눌 수 있습니다.</h3><button onclick="document.getElementById('mPay').classList.add('on')" style="width:100%;background:#000;color:#fff;border:none;padding:12px;border-radius:6px;font-weight:bold;cursor:pointer">등급 업그레이드 / 삼성페이</button></div>
-  <div class="panel" id="s-Community">
-    <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3 style="color:#ff9900;margin:0">KST 실시간 커뮤니티</h3><button onclick="createRoom()" style="background:#1e293b;color:#00ffcc;border:1px solid #00ffcc;padding:6px 12px;border-radius:6px;cursor:pointer">+ 방 개설 (AC 전용)</button></div>
-    <div id="cbox" style="background:#09090e;height:200px;overflow-y:auto;padding:12px;border-radius:8px;margin-bottom:8px;font-family:monospace"></div>
-    <div style="margin-bottom:8px;display:flex;gap:6px"><button onclick="addEm('🎯')">🎯</button><button onclick="addEm('🛡️')">🛡️</button><button onclick="addEm('⚡')">⚡</button><button onclick="addEm('👑')">👑</button><button onclick="addEm('🔥')">🔥</button><button onclick="addEm('👍')">👍</button></div>
-    <div style="display:flex;gap:8px"><select id="rsel" style="background:#181824;color:#fff;padding:8px;border-radius:6px"><option>Talking with Pro (T.w.P)</option><option>전략 &amp; 컨설팅</option><option>Helping Party (H.P.)</option></select><input id="cinp" class="inp" style="margin:0" placeholder="Enter로 전송" onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()" style="background:#00ffcc;color:#000;border:none;padding:0 18px;border-radius:6px;font-weight:bold;cursor:pointer">전송</button></div>
-  </div>
-  <div class="panel" id="s-Commanding" style="display:none"><h3 style="color:#00ffcc">Commanding 작전 통제실</h3><p>[ECON-F] [M] 타워핀 | [CI] [O,I] | [AC] [V] 퀀트스킵·방치마지노선 | [A1/HC] [Y,T] AI전술핀</p></div>
-  <div class="panel" id="s-Exchange" style="display:none"><h3 style="color:#FFD700">CP 의견 거래소 (CALL / PUT)</h3><div id="opList"></div></div>
-  <div class="panel" id="s-Tournament" style="display:none"><h3 style="color:#c77dff">시즌 토너먼트 (G.v.G / HCDC)</h3><p>AC 여름 G.v.G 모의 CP 대회 | HC 연말 랜덤 HCDC (현재 종목: <b id="hcdcLbl">TDS</b>, 우승 100,000 CP)</p></div>
-  <div class="panel" id="s-Ranking" style="display:none"><h3 style="color:#ffd166">명예의 전당</h3><p>[2026 HCDC CHAMPION] PODO_Advisor (TDS Lv.720 | 100,000 CP)</p></div>
-  <div class="panel" id="s-AdminZone" style="display:none"><h3 style="color:#c77dff">ADMIN ZONE (AZ)</h3><div id="azStat" style="margin-bottom:10px;font-family:monospace;color:#00ffcc"></div><canvas id="cv" width="800" height="150" style="background:#09090f;width:100%;border-radius:8px"></canvas><div style="display:flex;gap:8px;margin-top:10px"><input id="aver" class="inp" style="width:90px;margin:0" value="v0.2.1"><input id="amsg" class="inp" style="margin:0" placeholder="공지 입력"><button onclick="pubNtc()" style="background:#9d4edd;color:#fff;border:none;padding:0 14px;border-radius:6px;cursor:pointer">배포</button><button onclick="rollHcdc()" style="background:#FFD700;color:#000;border:none;padding:0 14px;border-radius:6px;font-weight:bold;cursor:pointer">HCDC 추첨</button></div></div>
+  <div class="pw" id="pw"><div style="color:#7b2cbf;font-weight:bold;font-size:12px">UPGRADE REQUIRED</div><h3 style="margin:10px 0">결제를 해야 같이 대화를 나눌 수 있습니다.</h3><button onclick="document.getElementById('mPay').classList.add('on')" style="width:100%;background:#000;color:#FFD700;padding:10px;border:none;border-radius:6px;cursor:pointer">등급 업그레이드 / 삼성페이</button></div>
+  <div class="panel" id="p-c"><h3 style="color:#ff9900">KST 실시간 커뮤니티</h3><div id="cbox" style="background:#09090e;height:180px;overflow-y:auto;padding:10px;border-radius:8px;margin-bottom:8px;font-family:monospace"></div><div style="display:flex;gap:8px"><select id="rsel" style="background:#181824;color:#fff;padding:8px;border-radius:6px"><option>T.w.P</option><option>전략 &amp; 컨설팅</option></select><input id="cinp" class="inp" style="margin:0" placeholder="Enter로 전송" onkeydown="if(event.key==='Enter')sendC()"><button onclick="sendC()" style="background:#00ffcc;color:#000;border:none;padding:0 16px;border-radius:6px;font-weight:bold;cursor:pointer">전송</button></div></div>
+  <div class="panel" id="p-m" style="display:none"><h3 style="color:#00ffcc">Commanding 작전 통제실</h3><p>[ECON-F] [M] 타워핀 | [CI] [O,I] | [AC] [V] 퀀트스킵·방치마지노선 | [A1/HC] [Y,T] AI전술핀</p></div>
+  <div class="panel" id="p-e" style="display:none"><h3 style="color:#FFD700">의견 거래소 (CALL / PUT)</h3><div id="opBox"></div></div>
+  <div class="panel" id="p-g" style="display:none"><h3 style="color:#c77dff">대회 (G.v.G / HCDC)</h3><p>AC 여름 G.v.G 모의 CP 대회 | HC 연말 랜덤 HCDC (올해 종목: <b id="gLbl">TDS</b>, 우승 10만 CP)</p></div>
+  <div class="panel" id="p-a" style="display:none"><h3 style="color:#c77dff">ADMIN ZONE (AZ)</h3><p id="azInfo" style="color:#00ffcc;font-family:monospace"></p><div style="display:flex;gap:8px"><input id="nInp" class="inp" style="margin:0" placeholder="새 공지 입력"><button onclick="setNtc()" style="background:#9d4edd;color:#fff;border:none;padding:0 14px;border-radius:6px;cursor:pointer">배포</button><button onclick="rollG()" style="background:#FFD700;color:#000;border:none;padding:0 14px;border-radius:6px;font-weight:bold;cursor:pointer">HCDC 추첨</button></div></div>
 </div>
+<div class="modal" id="mSign"><div class="mbox"><button class="xbtn" onclick="closeM()">✕</button><h3>로블록스 계정 인증</h3><input id="rname" class="inp" placeholder="로블록스 닉네임"><button onclick="getCode()" class="btn" style="background:#2563eb;color:#fff;margin-bottom:10px">1단계: 인증 코드 발급</button><div id="st2" style="display:none"><div id="cCode" style="background:#000;color:#00ffcc;font-family:monospace;font-size:18px;text-align:center;padding:8px;margin-bottom:8px"></div><button onclick="finAuth()" class="btn">인증 완료 및 입장</button></div></div></div>
+<div class="modal" id="mPay"><div class="mbox" style="border-color:#FFD700"><button class="xbtn" onclick="closeM()">✕</button><h3 style="color:#FFD700">등급 업그레이드 (삼성페이 지원)</h3><button onclick="buy('CI')" class="btn" style="margin-bottom:8px">Commander League [CI] ($3.99)</button><button onclick="buy('AC')" class="btn" style="margin-bottom:8px;background:#00e5ff">Advanced Commander [AC] ($7.99)</button><button onclick="buy('A1')" class="btn" style="background:#FFD700">Highest Commander [A1/HC] ($13.99)</button></div></div>
+<div class="modal" id="mInst"><div class="mbox" style="border-color:#FFD700;text-align:center"><button class="xbtn" onclick="closeM()">✕</button><h2 style="color:#FFD700;font-family:Times New Roman;font-style:italic">CO</h2><p id="iLbl"></p><button onclick="alert('Windows 설치 시작!');closeM()" class="btn" style="margin-bottom:8px;background:#0078d4;color:#fff">Windows 설치</button><button onclick="alert('Mac 설치 시작!');closeM()" class="btn" style="background:#333;color:#fff">Mac 설치</button></div></div>
+<script>
+var login=false,uName='User',build='ECON-F',cp=1000;
+(function(){var c=document.createElement('canvas');c.width=64;c.height=64;var x=c.getContext('2d');x.fillStyle='#08080a';x.fillRect(0,0,64,64);x.strokeStyle='#D4AF37';x.lineWidth=6;x.strokeRect(3,3,58,58);x.fillStyle='#FFD700';x.font='italic bold 30px Times New Roman';x.textAlign='center';x.textBaseline='middle';x.fillText('CO',32,34);document.getElementById('fav').href=c.toDataURL();})();
+function tick(){var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));document.getElementById('clk').innerText=d.toTimeString().split(' ')[0]+' KST';}setInterval(tick,1000);tick();
+function openSign(){document.getElementById('mSign').classList.add('on');}
+function closeM(){['mSign','mPay','mInst'].forEach(function(i){document.getElementById(i).classList.remove('on');});}
+function getCode(){var n=document.getElementById('rname').value.trim();if(!n)return alert('닉네임 입력');uName=n;document.getElementById('cCode').innerText='CMD-'+Math.floor(1000+Math.random()*9000);document.getElementById('st2').style.display='block';}
+function finAuth(){login=true;build='ECON-F';upd();closeM();document.getElementById('land').style.display='none';document.getElementById('nav').classList.add('on');document.getElementById('dash').classList.add('on');tab('c');}
+function upd(){document.getElementById('uB').innerText='['+uName+'|'+build+']';document.getElementById('cpB').style.display='inline';document.getElementById('cpB').innerText=cp+' CP';document.getElementById('outB').style.display='inline';}
