@@ -7,19 +7,18 @@
   body { background:#06060a; color:#eef2f6; font-family:sans-serif; margin:0; overflow-x:hidden; }
   .hdr { position:sticky; top:0; z-index:10; background:#0c0c14; border-bottom:1px solid #232332; padding:14px 28px; display:flex; justify-content:space-between; align-items:center; }
   .logo { font-family:'Times New Roman',serif; font-style:italic; font-weight:bold; font-size:28px; color:#fff; cursor:pointer; transform:skewX(-8deg); }
-  .ntc { background:#221706; color:#ffd166; padding:8px 28px; font-family:monospace; font-size:13px; border-bottom:1px solid #553800; }
+  .ntc { background:#221706; color:#ffd166; padding:8px 28px; font-family:monospace; font-size:13px; border-bottom:1px solid #553800; display:flex; justify-content:space-between; }
   .nav { display:none; background:#0e0e16; padding:10px 28px; gap:12px; border-bottom:1px solid #232332; }
   .nav.on { display:flex; }
   .pill { background:#1a1a26; color:#ccc; border:none; padding:8px 20px; border-radius:6px; font-weight:bold; cursor:pointer; }
   .pill.sel, .pill:hover { background:#ff9900; color:#000; }
   .wrap { max-width:880px; margin:40px auto; padding:0 20px 100px; }
-  .card { background:#11111a; border:1px solid #242436; border-radius:12px; padding:34px; margin-bottom:28px; transition:0.3s; }
-  .card:hover { border-color:#00ffcc; transform:translateY(-4px); }
+  .card { background:#11111a; border:1px solid #242436; border-radius:12px; padding:34px; margin-bottom:28px; }
   .join { background:transparent; color:#fff; border:2px solid #fff; padding:14px 48px; font-size:18px; font-weight:bold; border-radius:8px; cursor:pointer; transition:0.25s; }
   .join:hover { background:#fff; color:#000; }
   .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:50; }
   .modal.on { display:flex; }
-  .mbox { background:#13131e; border:1px solid #35354f; padding:28px; border-radius:12px; width:420px; }
+  .mbox { background:#13131e; border:1px solid #35354f; padding:28px; border-radius:12px; width:440px; }
   .inp { width:100%; box-sizing:border-box; background:#1b1b28; border:1px solid #333; color:#fff; padding:10px; border-radius:6px; margin-bottom:10px; }
   .nextbtn { width:100%; padding:12px; border:none; border-radius:8px; font-weight:bold; font-size:15px; background:#00e676; color:#000; cursor:pointer; transition:0.25s; }
   .nextbtn:hover { background:#ff2a55; color:#fff; }
@@ -35,6 +34,7 @@
 <div class="hdr">
   <div class="logo" onclick="goMain()">CommanderOperation</div>
   <div style="display:flex;gap:10px;align-items:center">
+    <span id="userBadge" style="font-family:monospace;color:#ffd166;font-size:12px"></span>
     <span id="clk" style="font-family:monospace;color:#00ffcc;font-size:13px"></span>
     <select id="lang" onchange="setLang()" style="background:#181824;color:#fff;border:1px solid #333;padding:5px;border-radius:6px">
       <option value="KO">한국어</option><option value="EN">English</option><option value="JA">日本語</option><option value="ZH">中文</option><option value="ES">Español</option>
@@ -46,7 +46,10 @@
   </div>
 </div>
 
-<div class="ntc" id="ntc">📢 [v0.1.0] CommanderOperation 24/7 서버 가동 중</div>
+<div class="ntc">
+  <span id="ntc">📢 [v0.1.0] CommanderOperation 24/7 서버 가동 중</span>
+  <span id="dbStatus">DB: READY</span>
+</div>
 
 <div class="nav" id="nav">
   <button class="pill sel" id="p-Community" onclick="tab('Community')">Community</button>
@@ -57,7 +60,7 @@
 <div class="wrap" id="land">
   <div class="card"><h2 style="color:#00ffcc">TDS · TDX · TTD 24/7 실시간 전술 사령부</h2><p>C++ 초저지연 복소평면(z = x + iy) 추적과 AI 지형 비전 시스템. 100% 게임사 약관 준수.</p></div>
   <div class="card"><h2 style="color:#00ffcc">💬 휘발성 KST 커뮤니티 & AI 요약</h2><p>전략 & 컨설팅, T.w.P, H.P. 3개 채널 운영. 매일 KST 00:00 초기화 및 별표(★) 대화 AI 이메일 요약, 유해어 3회 누적 시 7일 정지.</p></div>
-  <div class="card"><h2 style="color:#00ffcc">🎯 [M · O · Y · T] 실전 단축키</h2><p>[M] 뒤처진 타워 핑 | [O] 다음 웨이브 적/감지 브리핑 | [Y] 지형 스캔 & 전술 생성 | [T] 다음 배치 공간 핀 + TTS 음성 지시</p></div>
+  <div class="card"><h2 style="color:#00ffcc">🛡️ 로블록스 실제 계정 & 뱃지 본인 인증</h2><p>가짜 닉네임과 레벨 사칭을 막기 위해 로블록스 프로필 코드 인증 및 클리어 뱃지 스캔으로 실력 리그를 자동 배정합니다.</p></div>
   <div style="text-align:center;margin-top:40px"><button class="join" id="jbtn" onclick="document.getElementById('mSign').classList.add('on')">참여하기</button></div>
 </div>
 
@@ -85,11 +88,12 @@
 
   <div class="panel" id="s-Ranking" style="display:none">
     <h3 style="color:#ffd166">🏆 레벨 티어별 우승의 아카이브</h3>
+    <p id="rankTierInfo" style="color:#00ffcc;font-family:monospace;margin-bottom:12px"></p>
     <p>👑 [데일리 1위] PODO_Advisor (TDS Lv.720 | 2026 LEGEND | Monthly x5) — 좋아요 48 · 댓글 19</p>
   </div>
 
   <div class="panel" id="s-AdminZone" style="display:none">
-    <h3 style="color:#c77dff">🛡️ ADMIN ZONE (AZ) // 실시간 접속 그래프</h3>
+    <h3 style="color:#c77dff">🛡️ ADMIN ZONE (AZ) // 실시간 접속 그래프 & DB 상태</h3>
     <div id="azStat" style="margin-bottom:12px;font-family:monospace;color:#00ffcc"></div>
     <canvas id="cv" width="800" height="200" style="background:#09090f;width:100%;border-radius:8px"></canvas>
     <div style="display:flex;gap:8px;margin-top:12px">
@@ -100,16 +104,36 @@
   </div>
 </div>
 
-<div class="modal" id="mSign"><div class="mbox"><h3>CommanderOperation 가입</h3><input class="inp" placeholder="로블록스 닉네임"><input class="inp" placeholder="이메일"><input class="inp" type="number" placeholder="게임 레벨 (예: 684)"><button class="nextbtn" onclick="startTut()">가입 및 튜토리얼</button></div></div>
-<div class="modal" id="mTut"><div class="mbox"><h3 id="tt">TUTORIAL 1/4: [M] 레이더</h3><p id="td" style="color:#ccc;line-height:1.6">[M] 키로 뒤처진 타워와 서포트 우선순위 Top-3를 스캔합니다.</p><button class="nextbtn" onclick="nextTut()">다음</button></div></div>
+<div class="modal" id="mSign">
+  <div class="mbox">
+    <h3>🛡️ 로블록스 실제 계정 인증</h3>
+    <input id="rbxName" class="inp" placeholder="로블록스 닉네임 (예: Builderman)">
+    <button onclick="lookupRoblox()" style="width:100%;background:#2563eb;color:#fff;border:none;padding:10px;border-radius:6px;font-weight:bold;margin-bottom:12px;cursor:pointer">1단계: 계정 조회 & 인증 코드 발급</button>
+    <div id="verifyStep2" style="display:none;background:#1a1a28;padding:12px;border-radius:8px;margin-bottom:10px;font-size:13px">
+      <div style="color:#ffd166;font-weight:bold;margin-bottom:6px">2단계: 본인 소유권 확인</div>
+      <div style="color:#ccc;line-height:1.5">로블록스 프로필 소개글(About)에 아래 코드를 붙여넣고 저장한 뒤 확인을 누르세요:</div>
+      <div id="issuedCode" style="background:#09090e;color:#00ffcc;font-family:monospace;font-size:18px;font-weight:bold;text-align:center;padding:8px;margin:8px 0;border-radius:6px"></div>
+      <button class="nextbtn" onclick="verifyRoblox()">본인 인증 완료 및 튜토리얼 시작</button>
+    </div>
+    <div id="verifyMsg" style="color:#ff6688;font-size:12px;margin-top:6px"></div>
+  </div>
+</div>
+
+<div class="modal" id="mTut">
+  <div class="mbox">
+    <h3 id="tt">TUTORIAL 1/4: [M] 레이더</h3>
+    <p id="td" style="color:#ccc;line-height:1.6">[M] 키로 뒤처진 타워와 서포트 우선순위 Top-3를 스캔합니다.</p>
+    <button class="nextbtn" onclick="nextTut()">다음</button>
+  </div>
+</div>
 
 <script>
-  var login = false, pro = false, ts = 0;
+  var login = false, pro = false, ts = 0, myUser = "Commander", myTier = "ROOKIE";
   var tlist = [
     ['TUTORIAL 1/4: [M] 레이더', '[M] 키로 뒤처진 타워와 서포트 우선순위 Top-3를 스캔합니다.'],
     ['TUTORIAL 2/4: [O,Y,T] 단축키', '[O] 다음 웨이브 적 감지, [Y] 지형 매칭, [T] 다음 전술 공간 핀 + 음성 지시!'],
     ['TUTORIAL 3/4: KST 커뮤니티', '매일 KST 00:00 초기화 및 별표(★) AI 요약 이메일 발송, 유해어 3회 시 7일 정지.'],
-    ['TUTORIAL 4/4: 우승 아카이브', '동일 레벨 리그끼리 경쟁하고 데일리·먼슬리·애뉴얼 우승 스펙을 쌓으세요!']
+    ['TUTORIAL 4/4: 우승 아카이브', '인증된 뱃지 리그끼리 경쟁하고 데일리·먼슬리·애뉴얼 우승 스펙을 쌓으세요!']
   ];
 
   setInterval(function() {
@@ -117,113 +141,11 @@
     document.getElementById('clk').innerText = d.toTimeString().split(' ')[0] + ' KST';
   }, 1000);
 
-  function goMain() {
-    if (!login) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else tab('Commanding');
-  }
+  function goMain() { if (!login) window.scrollTo({ top: 0, behavior: 'smooth' }); else tab('Commanding'); }
 
-  function startTut() {
-    document.getElementById('mSign').classList.remove('on');
-    ts = 0;
-    document.getElementById('mTut').classList.add('on');
-  }
-
-  function nextTut() {
-    ts++;
-    if (ts < 4) {
-      document.getElementById('tt').innerText = tlist[ts][0];
-      document.getElementById('td').innerText = tlist[ts][1];
-    } else {
-      document.getElementById('mTut').classList.remove('on');
-      login = true;
-      document.getElementById('land').style.display = 'none';
-      document.getElementById('nav').classList.add('on');
-      document.getElementById('dash').classList.add('on');
-      tab('Community');
-    }
-  }
-
-  function tab(s) {
-    ['Community', 'Commanding', 'Ranking', 'AdminZone'].forEach(function(x) {
-      document.getElementById('s-' + x).style.display = (x === s) ? 'block' : 'none';
-      var p = document.getElementById('p-' + x);
-      if (p) { if (x === s) p.classList.add('sel'); else p.classList.remove('sel'); }
-    });
-    var pw = document.getElementById('pw');
-    if (s === 'Community' && !pro) { pw.classList.add('on'); loadChat(); }
-    else pw.classList.remove('on');
-  }
-
-  function unlock() {
-    pro = true;
-    document.getElementById('pw').classList.remove('on');
-    alert('Pro 권한 활성화 완료!');
-  }
-
-  function openAZ() {
-    if (prompt('Admin Zone 암호:') === 'admin1234') {
-      login = true; pro = true;
-      document.getElementById('land').style.display = 'none';
-      document.getElementById('nav').classList.add('on');
-      document.getElementById('dash').classList.add('on');
-      tab('AdminZone');
-      drawAZ();
-    } else {
-      alert('암호가 일치하지 않습니다.');
-    }
-  }
-
-  function pubNtc() {
-    var ver = document.getElementById('aver').value.trim();
-    var msg = document.getElementById('amsg').value.trim();
-    if (!ver || !msg) return;
-    document.getElementById('ntc').innerText = '📢 [' + ver + '] ' + msg;
-  }
-
-  function setLang() {
-    var lang = document.getElementById('lang').value;
-    document.documentElement.lang = lang.toLowerCase() === 'ko' ? 'ko' : lang.toLowerCase();
-  }
-
-  function loadChat() {
-    var cbox = document.getElementById('cbox');
-    if (!cbox.innerHTML) {
-      cbox.innerHTML = '<div><b style="color:#00ffcc">System</b>: 전술 커뮤니티에 오신 것을 환영합니다.</div>';
-    }
-  }
-
-  function sendChat() {
-    if (!pro) {
-      document.getElementById('pw').classList.add('on');
-      return;
-    }
-    var inp = document.getElementById('cinp');
-    var text = inp.value.trim();
-    if (!text) return;
-    var room = document.getElementById('rsel').value;
-    var cbox = document.getElementById('cbox');
-    cbox.innerHTML += '<div><b style="color:#ff9900">' + room + '</b>: ' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>';
-    inp.value = '';
-    cbox.scrollTop = cbox.scrollHeight;
-  }
-
-  function drawAZ() {
-    var cv = document.getElementById('cv');
-    var ctx = cv.getContext('2d');
-    var stat = document.getElementById('azStat');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.strokeStyle = '#9d4edd';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (var i = 0; i < 40; i++) {
-      var x = i * cv.width / 39;
-      var y = 20 + (i * 17 % 120);
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    stat.innerText = '실시간 접속자: ' + (40 + Math.floor(Math.random() * 20)) + '명 | 상태: 정상';
-  }
-</script>
-</body>
-</html>
+  function lookupRoblox() {
+    var name = document.getElementById('rbxName').value.trim();
+    if (!name) return;
+    document.getElementById('verifyMsg').innerText = "로블록스 서버 조회 중...";
+    fetch('/api/roblox/lookup', { method: 'POST', body: 'username=' + encodeURIComponent(name) })
+      .then(function(r) { return r.json(); })
