@@ -165,3 +165,41 @@
   function unlock() {
     pro = true;
     document.getElementById('pw').classList.remove('on');
+  }
+
+  function setLang() {
+    const l = document.getElementById('lang').value;
+    document.getElementById('pwMsg').innerText = (l === 'KO') ? '결제를 해야 같이 대화를 나눌 수 있습니다.' : 'You must subscribe to join live chats.';
+    document.getElementById('jbtn').innerText = (l === 'KO') ? '참여하기' : 'Join Now';
+  }
+
+  function loadChat() {
+    const cbox = document.getElementById('cbox');
+    if (!cbox.innerHTML) {
+      cbox.innerHTML = '<span style="color:#00ffcc">시스템:</span> 커뮤니티에 입장했습니다.';
+    }
+  }
+
+  function sendChat() {
+    const inp = document.getElementById('cinp');
+    const msg = inp.value.trim();
+    if (!msg) return;
+    const cbox = document.getElementById('cbox');
+    cbox.innerHTML += '<div><span style="color:#ff9900">나:</span> ' + msg.replace(/[<>&]/g, c => ({'<':'&lt;', '>':'&gt;', '&':'&amp;'}[c])) + '</div>';
+    inp.value = '';
+    cbox.scrollTop = cbox.scrollHeight;
+  }
+
+  function openAZ() {
+    tab('AdminZone');
+  }
+
+  function pubNtc() {
+    const ver = document.getElementById('aver').value.trim();
+    const msg = document.getElementById('amsg').value.trim();
+    if (!ver && !msg) return;
+    document.getElementById('ntc').innerText = '📢 [' + ver + '] ' + (msg || '업데이트가 배포되었습니다.');
+  }
+</script>
+</body>
+</html>
