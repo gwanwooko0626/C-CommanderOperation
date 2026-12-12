@@ -1,14 +1,31 @@
-import com.sun.net.httpserver.HttpServer;
-import com.sun.net.httpserver.HttpExchange;
-import java.io.*;
+FROM eclipse-temurin:21-jdk-alpine
+WORKDIR /app
+ENV TZ=Asia/Seoul
+COPY Homepage.java .
+RUN javac -encoding UTF-8 Homepage.java
+EXPOSE 8080
+CMD ["java", "-Dfile.encoding=UTF-8", "Homepage"]
+
+import java.io.IOException;
+import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
-import java.time.*;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.concurrent.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+import com.sun.net.httpserver.HttpExchange;
 
 public class Homepage {
 
@@ -52,9 +69,9 @@ public class Homepage {
         telemetryHistory.add(new int[]{55, 24, 31});
         telemetryHistory.add(new int[]{63, 28, 35});
 
-        chatMessages.add(new String[]{"전략 & 컨설팅", "Tactician_K [TDS Lv.510 | 🏅Daily x4]", "폴른 후반에는 딜러 풀업보다 DJ와 커맨더 3레벨 먼저 맞추는 게 총 DPS가 훨씬 높습니다.", "true"});
-        chatMessages.add(new String[]{"Talking with Pro (T.w.P)", "PODO_Advisor [TDS Lv.720 | 👑2026 LEGEND | 🏆Monthly x5]", "하드코어 25웨이브 전에 은신 감지 타워 평균 티어를 3 이상으로 유지하세요.", "true"});
-        chatMessages.add(new String[]{"Helping Party (H.P.)", "VoidHunter [TDS Lv.450 | 🏅Daily x2]", "하드코어 트리오 파티 구합니다 (2/3) - 코드: CMD-7741", "false"});
+        chatMessages.add(new String[]{"전략 & 컨설팅", "Tactician_K [TDS Lv.510 | Daily x4]", "폴른 후반에는 딜러 풀업보다 DJ와 커맨더 3레벨 먼저 맞추는 게 총 DPS가 훨씬 높습니다.", "true"});
+        chatMessages.add(new String[]{"Talking with Pro (T.w.P)", "PODO_Advisor [TDS Lv.720 | 2026 LEGEND | Monthly x5]", "하드코어 25웨이브 전에 은신 감지 타워 평균 티어를 3 이상으로 유지하세요.", "true"});
+        chatMessages.add(new String[]{"Helping Party (H.P.)", "VoidHunter [TDS Lv.450 | Daily x2]", "하드코어 트리오 파티 구합니다 (2/3) - 코드: CMD-7741", "false"});
         save24hSnapshot();
     }
 
@@ -64,7 +81,7 @@ public class Homepage {
             ZonedDateTime nowKst = ZonedDateTime.now(KST);
             if (nowKst.getHour() == 0 && nowKst.getMinute() == 0) {
                 chatMessages.clear();
-                chatMessages.add(new String[]{"전략 & 컨설팅", "SYSTEM [KST 00:00]", "한국시간 자정이 되어 어제의 대화 기록이 초기화되었습니다. 별표(★) 요약본이 이메일로 발송되었습니다.", "false"});
+                chatMessages.add(new String[]{"전략 & 컨설팅", "SYSTEM [KST 00:00]", "한국시간 자정이 되어 어제의 대화 기록이 초기화되었습니다. 별표 요약본이 이메일로 발송되었습니다.", "false"});
                 save24hSnapshot();
             }
         }, 1, 1, TimeUnit.MINUTES);
@@ -117,8 +134,7 @@ public class Homepage {
             }
         }
         hist.append("]");
-        String res = String.format("{\"total\":%d,\"community\":%d,\"commanding\":%d,\"notice\":\"%s\",\"version\":\"%s\",\"history\":%s}",
-                total, comm, cmd, latestNotice.replace("\"", "'"), latestVersion, hist);
+        String res = "{\"total\":" + total + ",\"community\":" + comm + ",\"commanding\":" + cmd + ",\"notice\":\"" + latestNotice.replace("\"", "'") + "\",\"version\":\"" + latestVersion + "\",\"history\":" + hist + "}";
         sendJson(ex, res);
     }
 
@@ -159,8 +175,7 @@ public class Homepage {
         synchronized (chatMessages) {
             for (int i = 0; i < chatMessages.size(); i++) {
                 String[] m = chatMessages.get(i);
-                sb.append(String.format("{\"room\":\"%s\",\"user\":\"%s\",\"msg\":\"%s\",\"star\":%s}",
-                        m[0], m[1].replace("\"", "'"), m[2].replace("\"", "'"), m[3]));
+                sb.append("{\"room\":\"").append(m[0]).append("\",\"user\":\"").append(m[1].replace("\"", "'")).append("\",\"msg\":\"").append(m[2].replace("\"", "'")).append("\",\"star\":").append(m[3]).append("}");
                 if (i < chatMessages.size() - 1) sb.append(",");
             }
         }
@@ -176,17 +191,14 @@ public class Homepage {
     }
 
     private static void handleHomePage(HttpExchange ex) throws IOException {
-        String html = getHtmlPage();
+        String html = buildHtml();
         byte[] bytes = html.getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
         ex.sendResponseHeaders(200, bytes.length);
         try (OutputStream os = ex.getResponseBody()) { os.write(bytes); }
     }
 
-    private static String getHtmlPage() {
-        return "<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'>"
-            + "<title>CommanderOperation // 24/7 Tactical Platform</title>"
-            + "<style>"
-            + ":root{--bg:#06060a;--panel:#101018;--border:#232332;--accent:#ff9900;--cyan:#00ffcc;--text:#eef2f6;}"
-            + "*{box-sizing:border-box;margin:0;padding:0;}"
-            + "body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;overflow-x:hidden;background-image:radial-gradient(#1a1a28 1px,transparent 1px);background-size:28px 28px;}"
+    private static String buildHtml() {
+        StringBuilder h = new StringBuilder();
+        h.append("<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'><title>CommanderOperation</title><style>");
+        h.append(":root{--bg:#06060a;--panel:#101018;--border:#232332;--accent:#ff9900;--cyan:#00ffcc;--text:#eef2f6;}");
