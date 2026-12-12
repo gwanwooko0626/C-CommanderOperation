@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <title>CommanderOperation</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2308080a' stroke='%23D4AF37' stroke-width='4'/><text x='50%' y='58%' dominant-baseline='middle' text-anchor='middle' font-family='Times New Roman,serif' font-style='italic' font-weight='bold' font-size='30' fill='%23FFD700'>CO</text></svg>">
 <style>
   body { background:#06060a; color:#eef2f6; font-family:sans-serif; margin:0; overflow-x:hidden; }
   .hdr { position:sticky; top:0; z-index:20; background:#0c0c14; border-bottom:1px solid #232332; padding:12px 24px; display:flex; justify-content:space-between; align-items:center; }
@@ -45,38 +44,38 @@
 <body>
 
 <div class="hdr">
-  <div class="logo" onclick="goMain()">CommanderOperation</div>
+  <div class="logo" id="logoBtn">CommanderOperation</div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <span id="cpBadge" style="display:none;background:#1c1917;border:1px solid #FFD700;color:#FFD700;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:12px;font-weight:bold">1,000 CP</span>
     <span id="ubadge" style="font-family:monospace;color:#00ffcc;font-size:12px"></span>
-    <select id="lang" onchange="setLang()" style="background:#181824;color:#fff;border:1px solid #333;padding:5px;border-radius:6px">
+    <select id="lang" style="background:#181824;color:#fff;border:1px solid #333;padding:5px;border-radius:6px">
       <option value="KO">한국어</option><option value="EN">English</option><option value="JA">日本語</option><option value="ZH">中文</option><option value="ES">Español</option>
     </select>
-    <button id="logoutBtn" onclick="doLogout()" style="display:none;background:#2b141a;color:#ff6688;border:1px solid #ff2a55;padding:5px 10px;border-radius:6px;font-weight:bold;cursor:pointer">로그아웃</button>
-    <button onclick="openAZ()" style="background:#1c1226;color:#c77dff;border:1px solid #5a189a;padding:6px 12px;border-radius:6px;font-weight:bold;cursor:pointer">Admin Zone (AZ)</button>
+    <button id="logoutBtn" style="display:none;background:#2b141a;color:#ff6688;border:1px solid #ff2a55;padding:5px 10px;border-radius:6px;font-weight:bold;cursor:pointer">로그아웃</button>
+    <button id="azBtn" style="background:#1c1226;color:#c77dff;border:1px solid #5a189a;padding:6px 12px;border-radius:6px;font-weight:bold;cursor:pointer">Admin Zone (AZ)</button>
   </div>
 </div>
 
 <div class="ntc"><span id="ntc">[v0.2.0] CommanderOperation 24/7 가동 중</span><span>5-GAME: TDS · TDX · TTD · RTD · LTD</span></div>
 
-<div class="gvg" onclick="if(login)tab('Tournament');else openSign()">
+<div class="gvg" id="gvgBar">
   <span>[AC SUMMER FESTIVAL] Group vs Group (G.v.G) 모의 CP 옵션 대회 개최 임박!</span>
   <span>D-29 14:22:08</span>
 </div>
 
 <div class="nav" id="nav">
-  <button class="pill sel" id="p-Community" onclick="tab('Community')">Community</button>
-  <button class="pill" id="p-Commanding" onclick="tab('Commanding')">Commanding</button>
-  <button class="pill" id="p-Exchange" onclick="tab('Exchange')">의견 거래소 (CALL/PUT)</button>
-  <button class="pill" id="p-Tournament" onclick="tab('Tournament')">대회 (G.v.G / HCDC)</button>
-  <button class="pill" id="p-Ranking" onclick="tab('Ranking')">Ranking</button>
+  <button class="pill sel" id="p-Community">Community</button>
+  <button class="pill" id="p-Commanding">Commanding</button>
+  <button class="pill" id="p-Exchange">의견 거래소 (CALL/PUT)</button>
+  <button class="pill" id="p-Tournament">대회 (G.v.G / HCDC)</button>
+  <button class="pill" id="p-Ranking">Ranking</button>
 </div>
 
 <div id="land">
   <div class="hero">
     <h1>Welcome to Commander Operation</h1>
     <p>5대 타워 디펜스(TDS · TDX · TTD · RTD · LTD) 초저지연 퀀트 전술 사령부</p>
-    <button class="join" id="jbtn" onclick="openSign()">참여하기</button>
+    <button class="join" id="jbtn">참여하기</button>
   </div>
   <div class="wrap">
     <div class="card">
@@ -98,25 +97,25 @@
   <div class="paywall" id="pw">
     <div style="color:#7b2cbf;font-weight:bold;font-size:12px">UPGRADE REQUIRED</div>
     <h3 id="pwMsg" style="margin:10px 0">결제를 해야 같이 대화를 나눌 수 있습니다.</h3>
-    <button onclick="openCheckout()" style="width:100%;background:#000;color:#fff;border:none;padding:12px;border-radius:6px;font-weight:bold;cursor:pointer">등급 업그레이드 / 삼성페이</button>
+    <button id="openPayBtn" style="width:100%;background:#000;color:#fff;border:none;padding:12px;border-radius:6px;font-weight:bold;cursor:pointer">등급 업그레이드 / 삼성페이</button>
   </div>
 
   <div class="panel" id="s-Community">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <h3 style="color:#ff9900;margin:0">KST 실시간 커뮤니티</h3>
-      <button onclick="createRoom()" style="background:#1e293b;color:#00ffcc;border:1px solid #00ffcc;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer">+ 방 개설 (AC 전용)</button>
+      <button id="createRoomBtn" style="background:#1e293b;color:#00ffcc;border:1px solid #00ffcc;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer">+ 방 개설 (AC 전용)</button>
     </div>
     <div id="cbox" style="background:#09090e;height:210px;overflow-y:auto;padding:12px;border-radius:8px;margin-bottom:8px;font-family:monospace"></div>
-    <div style="margin-bottom:8px;display:flex;gap:6px">
-      <button onclick="addEm('🎯')">🎯</button><button onclick="addEm('🛡️')">🛡️</button><button onclick="addEm('⚡')">⚡</button>
-      <button onclick="addEm('👑')">👑</button><button onclick="addEm('🔥')">🔥</button><button onclick="addEm('👍')">👍</button>
+    <div style="margin-bottom:8px;display:flex;gap:6px" id="emBox">
+      <button type="button">🎯</button><button type="button">🛡️</button><button type="button">⚡</button>
+      <button type="button">👑</button><button type="button">🔥</button><button type="button">👍</button>
     </div>
     <div style="display:flex;gap:8px">
       <select id="rsel" style="background:#181824;color:#fff;padding:8px;border-radius:6px">
         <option>Talking with Pro (T.w.P)</option><option>전략 &amp; 컨설팅</option><option>Helping Party (H.P.)</option>
       </select>
-      <input id="cinp" class="inp" style="margin:0" placeholder="Enter로 전송" onkeydown="if(event.key==='Enter')sendChat()">
-      <button onclick="sendChat()" style="background:#00ffcc;color:#000;border:none;padding:0 18px;border-radius:6px;font-weight:bold;cursor:pointer">전송</button>
+      <input id="cinp" class="inp" style="margin:0" placeholder="Enter로 전송">
+      <button id="sendBtn" style="background:#00ffcc;color:#000;border:none;padding:0 18px;border-radius:6px;font-weight:bold;cursor:pointer">전송</button>
     </div>
   </div>
 
@@ -130,3 +129,16 @@
   </div>
 
   <div class="panel" id="s-Exchange" style="display:none">
+    <h3 style="color:#FFD700">CP 의견 거래소 (CALL / PUT 옵션 투자)</h3>
+    <p style="font-size:13px;color:#ccc">TOP 3 업데이트 제안에 투자 후 채택/기각 적중 시 +20% 수익 배당!</p>
+    <div id="opList"></div>
+  </div>
+
+  <div class="panel" id="s-Tournament" style="display:none">
+    <h3 style="color:#c77dff">공식 시즌 토너먼트</h3>
+    <div style="background:#161224;border:1px solid #9d4edd;padding:14px;border-radius:8px;margin-bottom:12px">
+      [AC 여름 축제] Group vs Group (G.v.G): 10,000 Mock CP 모의 옵션 수익률 대결
+    </div>
+    <div style="background:#1c1912;border:1px solid #FFD700;padding:14px;border-radius:8px">
+      [HC 연말 대회] HCDC: 매년 5대 게임 랜덤 추첨 (현재 종목: <b id="hcdcLbl">TDS</b>) · 우승 상금 100,000 CP + 챔피언 네임태그
+    </div>
