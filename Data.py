@@ -326,5 +326,7 @@ if __name__ == "__main__":
     root = tk.Tk()
     app = CommanderOperationApp(root)
     root.mainloop()
+SERVER_URL = "https://onrender.com"
+  # Render 배포 주소(https://...)로 변경 시 실시간 동기화
 
 
