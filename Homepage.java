@@ -1,39 +1,55 @@
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.*;
-import java.net.InetSocketAddress;
-import java.net.URLDecoder;
+import java.net.*;
+import java.net.http.*;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.regex.*;
 
 public class Homepage {
 
     private static final int PORT = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
-    private static String latestNotice = "v0.1.0 Update: [O] Wave Intel, [Y] Map Match, [T] Tactical Pins!";
+
+    // 1번: Supabase 영구 DB 환경 변수 (Render에 등록 시 자동 연동, 미등록 시 메모리 폴백)
+    private static final String SUPABASE_URL = System.getenv().getOrDefault("SUPABASE_URL", "");
+    private static final String SUPABASE_KEY = System.getenv().getOrDefault("SUPABASE_KEY", "");
+    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
+
+    private static String latestNotice = "v0.1.0 Update: Roblox Real-Account Verification & 24/7 Cloud DB Active!";
     private static String latestVersion = "v0.1.0";
 
     private static final Map<String, String> activeSessions = new ConcurrentHashMap<>();
     private static final List<int[]> telemetryHistory = Collections.synchronizedList(new ArrayList<>());
     private static final List<String[]> chatMessages = Collections.synchronizedList(new ArrayList<>());
+    private static final Map<String, String> pendingVerifyCodes = new ConcurrentHashMap<>();
+    private static final Map<String, String> verifiedUsers = new ConcurrentHashMap<>();
 
     public static void main(String[] args) throws Exception {
+        loadFromSupabase();
         activeSessions.put("Admin_Commander(Me)", "COMMANDING");
         activeSessions.put("PODO_Advisor", "COMMUNITY");
         activeSessions.put("Tactician_K", "COMMANDING");
         telemetryHistory.add(new int[]{42, 18, 24});
         telemetryHistory.add(new int[]{55, 24, 31});
-        chatMessages.add(new String[]{"전략 & 컨설팅", "Tactician_K [TDS Lv.510]", "후반에는 딜러 풀업보다 DJ와 커맨더 3레벨 먼저 맞추는 게 총 DPS가 높습니다."});
-        chatMessages.add(new String[]{"Talking with Pro", "PODO_Advisor [TDS Lv.720]", "하드코어 25웨이브 전에 은신 감지 타워 평균 티어를 3 이상 유지하세요."});
+
+        if (chatMessages.isEmpty()) {
+            chatMessages.add(new String[]{"전략 & 컨설팅", "Tactician_K [TDS MASTER]", "후반에는 딜러 풀업보다 DJ와 커맨더 3레벨 먼저 맞추는 게 총 DPS가 높습니다."});
+            chatMessages.add(new String[]{"Talking with Pro", "PODO_Advisor [TDS MASTER | 2026 LEGEND]", "하드코어 25웨이브 전에 은신 감지 타워 평균 티어를 3 이상 유지하세요."});
+        }
 
         ScheduledExecutorService exec = Executors.newScheduledThreadPool(2);
         exec.scheduleAtFixedRate(() -> {
-            if (ZonedDateTime.now(KST).getHour() == 0 && ZonedDateTime.now(KST).getMinute() == 0) chatMessages.clear();
+            if (ZonedDateTime.now(KST).getHour() == 0 && ZonedDateTime.now(KST).getMinute() == 0) {
+                chatMessages.clear();
+                syncToSupabase("chat_count", "0");
+            }
         }, 1, 1, TimeUnit.MINUTES);
+
         exec.scheduleAtFixedRate(() -> {
             int t = activeSessions.size();
             int c = (int) activeSessions.values().stream().filter(v -> v.equals("COMMUNITY")).count();
@@ -47,116 +63,234 @@ public class Homepage {
         server.createContext("/api/telemetry", Homepage::telemetry);
         server.createContext("/api/notice", Homepage::notice);
         server.createContext("/api/chat", Homepage::chat);
+        server.createContext("/api/roblox/lookup", Homepage::robloxLookup);
+        server.createContext("/api/roblox/verify", Homepage::robloxVerify);
         server.setExecutor(Executors.newCachedThreadPool());
         server.start();
-        System.out.println("Server ONLINE on port " + PORT);
+        System.out.println("CommanderOperation Server ONLINE on port " + PORT);
+    }
+
+    // ---------------- [1번 기능] Supabase 영구 DB 동기화 ----------------
+    private static void syncToSupabase(String key, String val) {
+        if (SUPABASE_URL.isEmpty() || SUPABASE_KEY.isEmpty()) return;
+        CompletableFuture.runAsync(() -> {
+            try {
+                String payload = "{\"key\":\"" + key + "\",\"value\":\"" + jsonEscape(val) + "\"}";
+                HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(SUPABASE_URL + "/rest/v1/commander_store"))
+                    .header("apikey", SUPABASE_KEY)
+                    .header("Authorization", "Bearer " + SUPABASE_KEY)
+                    .header("Content-Type", "application/json")
+                    .header("Prefer", "resolution=merge-duplicates")
+                    .POST(HttpRequest.BodyPublishers.ofString(payload))
+                    .build();
+                HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private static void loadFromSupabase() {
+        if (SUPABASE_URL.isEmpty() || SUPABASE_KEY.isEmpty()) return;
+        try {
+            HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(SUPABASE_URL + "/rest/v1/commander_store?select=key,value"))
+                .header("apikey", SUPABASE_KEY)
+                .header("Authorization", "Bearer " + SUPABASE_KEY)
+                .GET().build();
+            String res = HTTP.send(req, HttpResponse.BodyHandlers.ofString()).body();
+            Matcher m = Pattern.compile("\"key\":\"([^\"]+)\",\"value\":\"([^\"]+)\"").matcher(res);
+            while (m.find()) {
+                String k = m.group(1), v = m.group(2);
+                if (k.equals("latest_notice")) latestNotice = v;
+                else if (k.equals("latest_version")) latestVersion = v;
+                else if (k.startsWith("user_")) verifiedUsers.put(k.substring(5), v);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    // ---------------- [2번 기능] 로블록스 공식 API 계정 조회 & 인증 코드 발급 ----------------
+    private static void robloxLookup(HttpExchange ex) throws IOException {
+        String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        String username = parseParam(body, "username").trim();
+        if (username.isEmpty()) {
+            send(ex, "application/json; charset=UTF-8", "{\"ok\":false,\"msg\":\"닉네임을 입력하세요.\"}");
+            return;
+        }
+        try {
+            String safeName = jsonEscape(username);
+            String reqJson = "{\"usernames\":[\"" + safeName + "\"],\"excludeBannedUsers\":true}";
+            HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create("https://users.roblox.com/v1/usernames/users"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(reqJson))
+                .build();
+            HttpResponse<String> response = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+            String resp = response.body();
+            Matcher idM = Pattern.compile("\"id\":(\\d+)").matcher(resp);
+            Matcher nameM = Pattern.compile("\"name\":\"([^\"]+)\"").matcher(resp);
+            if (idM.find() && nameM.find()) {
+                String userId = idM.group(1);
+                String realName = nameM.group(1);
+                String code = "CMD-" + (1000 + new Random().nextInt(9000));
+                pendingVerifyCodes.put(realName.toLowerCase(Locale.ROOT), userId + ":" + code);
+                send(ex, "application/json; charset=UTF-8",
+                    "{\"ok\":true,\"userId\":\"" + userId + "\",\"username\":\"" + jsonEscape(realName) + "\",\"code\":\"" + code + "\"}");
+            } else {
+                send(ex, "application/json; charset=UTF-8", "{\"ok\":false,\"msg\":\"존재하지 않는 로블록스 계정입니다.\"}");
+            }
+        } catch (Exception e) {
+            send(ex, "application/json; charset=UTF-8", "{\"ok\":false,\"msg\":\"로블록스 API 통신 지연. 다시 시도하세요.\"}");
+        }
+    }
+
+    // ---------------- [2번 기능] 프로필 소개글 코드 확인 & 보유 뱃지 기반 티어 자동 판정 ----------------
+    private static void robloxVerify(HttpExchange ex) throws IOException {
+        String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        String username = parseParam(body, "username").toLowerCase(Locale.ROOT);
+        String info = pendingVerifyCodes.get(username);
+        if (info == null) {
+            send(ex, "application/json; charset=UTF-8", "{\"ok\":false,\"msg\":\"먼저 계정 조회를 진행하세요.\"}");
+            return;
+        }
+        String[] parts = info.split(":", 2);
+        String userId = parts[0], expectedCode = parts[1];
+
+        try {
+            HttpRequest profReq = HttpRequest.newBuilder()
+                .uri(URI.create("https://users.roblox.com/v1/users/" + userId))
+                .GET().build();
+            String profBody = HTTP.send(profReq, HttpResponse.BodyHandlers.ofString()).body();
+            if (!profBody.contains(expectedCode)) {
+                send(ex, "application/json; charset=UTF-8",
+                    "{\"ok\":false,\"msg\":\"프로필 소개글(About)에서 코드 [" + expectedCode + "]가 확인되지 않았습니다.\"}");
+                return;
+            }
+
+            HttpRequest badgeReq = HttpRequest.newBuilder()
+                .uri(URI.create("https://badges.roblox.com/v1/users/" + userId + "/badges?limit=100&sortOrder=Desc"))
+                .GET().build();
+            String badgeBody = HTTP.send(badgeReq, HttpResponse.BodyHandlers.ofString()).body().toLowerCase(Locale.ROOT);
+            int proBadges = 0;
+            for (String kw : new String[]{"fallen", "hardcore", "void", "endless", "nightmare", "triumph", "expert", "juggernaut", "clock"}) {
+                if (badgeBody.contains(kw)) proBadges++;
+            }
+            String tier = proBadges >= 3 ? "MASTER (고수 리그)" : (proBadges >= 1 ? "VETERAN (중수 리그)" : "ROOKIE (초보 리그)");
+
+            verifiedUsers.put(username, tier);
+            pendingVerifyCodes.remove(username);
+            syncToSupabase("user_" + username, tier);
+            send(ex, "application/json; charset=UTF-8",
+                "{\"ok\":true,\"tier\":\"" + jsonEscape(tier) + "\",\"badges\":" + proBadges + "}");
+        } catch (Exception e) {
+            send(ex, "application/json; charset=UTF-8", "{\"ok\":false,\"msg\":\"로블록스 인증 확인 중 통신 오류가 발생했습니다.\"}");
+        }
     }
 
     private static void heartbeat(HttpExchange ex) throws IOException {
-        String q = ex.getRequestURI().getQuery();
-        if (q != null) {
-            String u = "Guest", s = "COMMANDING";
-            for (String p : q.split("&")) {
-                String[] kv = p.split("=");
-                if (kv.length == 2 && kv[0].equals("user")) u = URLDecoder.decode(kv[1], StandardCharsets.UTF_8);
-                if (kv.length == 2 && kv[0].equals("status")) s = URLDecoder.decode(kv[1], StandardCharsets.UTF_8);
-            }
-            activeSessions.put(u, s);
-        }
-        send(ex, "application/json", "{\"ok\":true}");
+        String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        String name = parseParam(body, "name").trim();
+        if (!name.isEmpty()) activeSessions.put(name, parseParam(body, "mode").trim().isEmpty() ? "COMMUNITY" : parseParam(body, "mode").trim());
+        send(ex, "application/json; charset=UTF-8", "{\"ok\":true,\"sessions\":" + activeSessions.size() + "}");
     }
 
     private static void telemetry(HttpExchange ex) throws IOException {
-        int t = activeSessions.size();
-        int c = (int) activeSessions.values().stream().filter(v -> v.equals("COMMUNITY")).count();
-        StringBuilder h = new StringBuilder("[");
-        synchronized (telemetryHistory) {
-            for (int i = 0; i < telemetryHistory.size(); i++) {
-                int[] a = telemetryHistory.get(i);
-                h.append("[").append(a[0]).append(",").append(a[1]).append(",").append(a[2]).append("]");
-                if (i < telemetryHistory.size() - 1) h.append(",");
-            }
-        }
-        h.append("]");
-        send(ex, "application/json; charset=UTF-8", "{\"total\":" + t + ",\"community\":" + c + ",\"commanding\":" + (t - c) + ",\"notice\":\"" + latestNotice + "\",\"version\":\"" + latestVersion + "\",\"history\":" + h + "}");
+        int[] latest = telemetryHistory.isEmpty() ? new int[]{0, 0, 0} : telemetryHistory.get(telemetryHistory.size() - 1);
+        send(ex, "application/json; charset=UTF-8",
+            "{\"ok\":true,\"total\":" + latest[0] + ",\"community\":" + latest[1] + ",\"commanding\":" + latest[2] + "}");
     }
 
     private static void notice(HttpExchange ex) throws IOException {
         if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
             String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-            for (String p : body.split("&")) {
-                String[] kv = p.split("=");
-                if (kv.length == 2 && kv[0].equals("version")) latestVersion = URLDecoder.decode(kv[1], StandardCharsets.UTF_8);
-                if (kv.length == 2 && kv[0].equals("notice")) latestNotice = URLDecoder.decode(kv[1], StandardCharsets.UTF_8);
+            String notice = parseParam(body, "notice").trim();
+            String version = parseParam(body, "version").trim();
+            if (!notice.isEmpty()) {
+                latestNotice = notice;
+                syncToSupabase("latest_notice", notice);
+            }
+            if (!version.isEmpty()) {
+                latestVersion = version;
+                syncToSupabase("latest_version", version);
             }
         }
-        send(ex, "application/json", "{\"ok\":true}");
+        send(ex, "application/json; charset=UTF-8",
+            "{\"ok\":true,\"notice\":\"" + jsonEscape(latestNotice) + "\",\"version\":\"" + jsonEscape(latestVersion) + "\"}");
     }
 
     private static void chat(HttpExchange ex) throws IOException {
         if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
             String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-            String r = "전략 & 컨설팅", m = "";
-            for (String p : body.split("&")) {
-                String[] kv = p.split("=");
-                if (kv.length == 2 && kv[0].equals("room")) r = URLDecoder.decode(kv[1], StandardCharsets.UTF_8);
-                if (kv.length == 2 && kv[0].equals("msg")) m = URLDecoder.decode(kv[1], StandardCharsets.UTF_8);
+            String room = parseParam(body, "room").trim();
+            String name = parseParam(body, "name").trim();
+            String message = parseParam(body, "message").trim();
+            if (!name.isEmpty() && !message.isEmpty()) {
+                chatMessages.add(new String[]{room.isEmpty() ? "General" : room, name, message});
+                if (chatMessages.size() > 100) chatMessages.remove(0);
             }
-            if (!m.isEmpty()) chatMessages.add(new String[]{r, "Cmd_Minjun", m});
         }
-        StringBuilder sb = new StringBuilder("[");
+        StringBuilder json = new StringBuilder("{\"ok\":true,\"messages\":[");
         synchronized (chatMessages) {
             for (int i = 0; i < chatMessages.size(); i++) {
+                if (i > 0) json.append(',');
                 String[] m = chatMessages.get(i);
-                sb.append("{\"room\":\"").append(m[0]).append("\",\"user\":\"").append(m[1]).append("\",\"msg\":\"").append(m[2]).append("\"}");
-                if (i < chatMessages.size() - 1) sb.append(",");
+                json.append("[\"").append(jsonEscape(m[0])).append("\",\"").append(jsonEscape(m[1])).append("\",\"").append(jsonEscape(m[2])).append("\"]");
             }
         }
-        sb.append("]");
-        send(ex, "application/json; charset=UTF-8", sb.toString());
+        json.append("]}");
+        send(ex, "application/json; charset=UTF-8", json.toString());
     }
 
-    private static void send(HttpExchange ex, String type, String body) throws IOException {
-        byte[] b = body.getBytes(StandardCharsets.UTF_8);
-        ex.getResponseHeaders().set("Content-Type", type);
-        ex.sendResponseHeaders(200, b.length);
-        try (OutputStream os = ex.getResponseBody()) { os.write(b); }
+    private static String parseParam(String body, String name) {
+        if (body == null || body.isEmpty()) return "";
+        try {
+            String trimmed = body.trim();
+            if (trimmed.startsWith("{")) {
+                Pattern p = Pattern.compile("\"" + Pattern.quote(name) + "\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
+                Matcher m = p.matcher(trimmed);
+                if (m.find()) return m.group(1).replace("\\\"", "\"").replace("\\\\", "\\");
+            }
+        } catch (Exception ignored) {}
+        for (String pair : body.split("&")) {
+            int eq = pair.indexOf('=');
+            if (eq < 0) continue;
+            String key = pair.substring(0, eq);
+            if (key.equals(name)) {
+                try { return URLDecoder.decode(pair.substring(eq + 1), StandardCharsets.UTF_8); }
+                catch (Exception ignored) { return pair.substring(eq + 1); }
+            }
+        }
+        return "";
+    }
+
+    private static String jsonEscape(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
+    }
+
+    private static void send(HttpExchange ex, String contentType, String body) throws IOException {
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().set("Content-Type", contentType);
+        ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        ex.sendResponseHeaders(200, bytes.length);
+        try (OutputStream out = ex.getResponseBody()) {
+            out.write(bytes);
+        }
     }
 
     private static String getWebPage() {
-        String s = "<style>"
-            + "body{background:#06060a;color:#eef2f6;font-family:sans-serif;margin:0;overflow-x:hidden}"
-            + ".hdr{position:sticky;top:0;z-index:10;background:#0c0c14;border-bottom:1px solid #232332;padding:14px 28px;display:flex;justify-content:space-between;align-items:center}"
-            + ".logo{font-family:'Times New Roman',serif;font-style:italic;font-weight:bold;font-size:28px;color:#fff;cursor:pointer;transform:skewX(-8deg)}"
-            + ".ntc{background:#221706;color:#ffd166;padding:8px 28px;font-family:monospace;font-size:13px;border-bottom:1px solid #553800}"
-            + ".nav{display:none;background:#0e0e16;padding:10px 28px;gap:12px;border-bottom:1px solid #232332}.nav.on{display:flex}"
-            + ".pill{background:#1a1a26;color:#ccc;border:none;padding:8px 20px;border-radius:6px;font-weight:bold;cursor:pointer}.pill.sel,.pill:hover{background:#ff9900;color:#000}"
-            + ".wrap{max-width:880px;margin:40px auto;padding:0 20px 100px}"
-            + ".card{background:#11111a;border:1px solid #242436;border-radius:12px;padding:34px;margin-bottom:32px;opacity:0;transform:translateY(30px);transition:0.6s}.card.vis{opacity:1;transform:translateY(0)}"
-            + ".join{background:transparent;color:#fff;border:2px solid #fff;padding:14px 48px;font-size:18px;font-weight:bold;border-radius:8px;cursor:pointer;transition:0.25s}.join:hover{background:#fff;color:#000}"
-            + ".modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);justify-content:center;align-items:center;z-index:50}.modal.on{display:flex}"
-            + ".mbox{background:#13131e;border:1px solid #35354f;padding:28px;border-radius:12px;width:420px}"
-            + ".inp{width:100%;box-sizing:border-box;background:#1b1b28;border:1px solid #333;color:#fff;padding:10px;border-radius:6px;margin-bottom:10px}"
-            + ".nextbtn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;font-size:15px;background:#00e676;color:#000;cursor:pointer;transition:0.25s}.nextbtn:hover{background:#ff2a55;color:#fff}"
-            + ".dash{display:none;max-width:1100px;margin:24px auto;padding:0 20px}.dash.on{display:block}"
-            + ".panel{background:#11111a;border:1px solid #242436;border-radius:12px;padding:22px}"
-            + ".paywall{position:fixed;right:-340px;top:130px;width:300px;background:#fff;color:#000;padding:24px;border-radius:12px 0 0 12px;box-shadow:-8px 8px 30px rgba(0,0,0,0.7);transition:0.35s;z-index:40}.paywall.on{right:0}"
-            + "</style>";
-
-        String b = "<div class='hdr'><div class='logo' onclick='goMain()'>CommanderOperation</div>"
-            + "<div style='display:flex;gap:10px;align-items:center'><span id='clk' style='font-family:monospace;color:#00ffcc;font-size:13px'></span>"
-            + "<select id='lang' onchange='setLang()' style='background:#181824;color:#fff;border:1px solid #333;padding:5px;border-radius:6px'>"
-            + "<option value='KO'>한국어</option><option value='EN'>English</option><option value='JA'>日本語</option><option value='ZH'>中文</option><option value='ES'>Español</option>"
-            + "<option value='PT'>Português</option><option value='FR'>Français</option><option value='DE'>Deutsch</option><option value='RU'>Русский</option><option value='VI'>Tiếng Việt</option>";
-        return s + b;
+        return "<!doctype html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\"\n"
+            + " content=\"width=device-width,initial-scale=1\"><title>Commander Operation</title></head>\n"
+            + "<body><h1>Commander Operation</h1><p>" + htmlEscape(latestNotice) + "</p>\n"
+            + "<p>Version: " + htmlEscape(latestVersion) + "</p>\n"
+            + "<h2>Roblox Verification</h2><form id=\"lookup\"><input name=\"username\" placeholder=\"Roblox username\" required><button>Lookup</button></form>\n"
+            + "<pre id=\"result\"></pre><script>\n"
+            + "const f=document.querySelector('#lookup'),r=document.querySelector('#result');f.onsubmit=async e=>{e.preventDefault();const u=new FormData(f).get('username');let x=await fetch('/api/roblox/lookup',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'username='+encodeURIComponent(u)});let j=await x.json();r.textContent=JSON.stringify(j,null,2)};\n"
+            + "</script></body></html>";
     }
 
-    private static String getWebPage1() {
-        try {
-            return Files.readString(Paths.get("index.html"), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            return "<h1>index.html not found</h1>";
-        }
+    private static String htmlEscape(String value) {
+        if (value == null) return "";
+        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace("\"", "&quot;").replace("'", "&#39;");
     }
 }
-

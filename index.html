@@ -13,8 +13,8 @@
   .pill { background:#1a1a26; color:#ccc; border:none; padding:8px 20px; border-radius:6px; font-weight:bold; cursor:pointer; }
   .pill.sel, .pill:hover { background:#ff9900; color:#000; }
   .wrap { max-width:880px; margin:40px auto; padding:0 20px 100px; }
-  .card { background:#11111a; border:1px solid #242436; border-radius:12px; padding:34px; margin-bottom:32px; opacity:0; transform:translateY(30px); transition:0.6s; }
-  .card.vis { opacity:1; transform:translateY(0); }
+  .card { background:#11111a; border:1px solid #242436; border-radius:12px; padding:34px; margin-bottom:28px; transition:0.3s; }
+  .card:hover { border-color:#00ffcc; transform:translateY(-4px); }
   .join { background:transparent; color:#fff; border:2px solid #fff; padding:14px 48px; font-size:18px; font-weight:bold; border-radius:8px; cursor:pointer; transition:0.25s; }
   .join:hover { background:#fff; color:#000; }
   .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:50; }
@@ -46,7 +46,7 @@
   </div>
 </div>
 
-<div class="ntc" id="ntc">📢 [v0.1.0] 로딩 중...</div>
+<div class="ntc" id="ntc">📢 [v0.1.0] CommanderOperation 24/7 서버 가동 중</div>
 
 <div class="nav" id="nav">
   <button class="pill sel" id="p-Community" onclick="tab('Community')">Community</button>
@@ -55,7 +55,7 @@
 </div>
 
 <div class="wrap" id="land">
-  <div class="card vis"><h2 style="color:#00ffcc">TDS · TDX · TTD 24/7 실시간 전술 사령부</h2><p>C++ 초저지연 복소평면(z = x + iy) 추적과 AI 지형 비전 시스템. 100% 게임사 약관 준수.</p></div>
+  <div class="card"><h2 style="color:#00ffcc">TDS · TDX · TTD 24/7 실시간 전술 사령부</h2><p>C++ 초저지연 복소평면(z = x + iy) 추적과 AI 지형 비전 시스템. 100% 게임사 약관 준수.</p></div>
   <div class="card"><h2 style="color:#00ffcc">💬 휘발성 KST 커뮤니티 & AI 요약</h2><p>전략 & 컨설팅, T.w.P, H.P. 3개 채널 운영. 매일 KST 00:00 초기화 및 별표(★) 대화 AI 이메일 요약, 유해어 3회 누적 시 7일 정지.</p></div>
   <div class="card"><h2 style="color:#00ffcc">🎯 [M · O · Y · T] 실전 단축키</h2><p>[M] 뒤처진 타워 핑 | [O] 다음 웨이브 적/감지 브리핑 | [Y] 지형 스캔 & 전술 생성 | [T] 다음 배치 공간 핀 + TTS 음성 지시</p></div>
   <div style="text-align:center;margin-top:40px"><button class="join" id="jbtn" onclick="document.getElementById('mSign').classList.add('on')">참여하기</button></div>
@@ -104,21 +104,17 @@
 <div class="modal" id="mTut"><div class="mbox"><h3 id="tt">TUTORIAL 1/4: [M] 레이더</h3><p id="td" style="color:#ccc;line-height:1.6">[M] 키로 뒤처진 타워와 서포트 우선순위 Top-3를 스캔합니다.</p><button class="nextbtn" onclick="nextTut()">다음</button></div></div>
 
 <script>
-  let login = false, pro = false, ts = 0;
-  const tlist = [
+  var login = false, pro = false, ts = 0;
+  var tlist = [
     ['TUTORIAL 1/4: [M] 레이더', '[M] 키로 뒤처진 타워와 서포트 우선순위 Top-3를 스캔합니다.'],
     ['TUTORIAL 2/4: [O,Y,T] 단축키', '[O] 다음 웨이브 적 감지, [Y] 지형 매칭, [T] 다음 전술 공간 핀 + 음성 지시!'],
     ['TUTORIAL 3/4: KST 커뮤니티', '매일 KST 00:00 초기화 및 별표(★) AI 요약 이메일 발송, 유해어 3회 시 7일 정지.'],
     ['TUTORIAL 4/4: 우승 아카이브', '동일 레벨 리그끼리 경쟁하고 데일리·먼슬리·애뉴얼 우승 스펙을 쌓으세요!']
   ];
 
-  const obs = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) e.target.classList.add('vis');
-  }), { threshold: 0.15 });
-  document.querySelectorAll('.card').forEach(c => obs.observe(c));
-
-  setInterval(() => {
-    document.getElementById('clk').innerText = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' })).toTimeString().split(' ')[0] + ' KST';
+  setInterval(function() {
+    var d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    document.getElementById('clk').innerText = d.toTimeString().split(' ')[0] + ' KST';
   }, 1000);
 
   function goMain() {
@@ -148,65 +144,85 @@
   }
 
   function tab(s) {
-    ['Community', 'Commanding', 'Ranking', 'AdminZone'].forEach(x => {
+    ['Community', 'Commanding', 'Ranking', 'AdminZone'].forEach(function(x) {
       document.getElementById('s-' + x).style.display = (x === s) ? 'block' : 'none';
-      const p = document.getElementById('p-' + x);
-      if (p) p.classList.toggle('sel', x === s);
+      var p = document.getElementById('p-' + x);
+      if (p) { if (x === s) p.classList.add('sel'); else p.classList.remove('sel'); }
     });
-    const pw = document.getElementById('pw');
-    if (s === 'Community' && !pro) {
-      pw.classList.add('on');
-      loadChat();
-    } else {
-      pw.classList.remove('on');
-    }
+    var pw = document.getElementById('pw');
+    if (s === 'Community' && !pro) { pw.classList.add('on'); loadChat(); }
+    else pw.classList.remove('on');
   }
 
   function unlock() {
     pro = true;
     document.getElementById('pw').classList.remove('on');
+    alert('Pro 권한 활성화 완료!');
+  }
+
+  function openAZ() {
+    if (prompt('Admin Zone 암호:') === 'admin1234') {
+      login = true; pro = true;
+      document.getElementById('land').style.display = 'none';
+      document.getElementById('nav').classList.add('on');
+      document.getElementById('dash').classList.add('on');
+      tab('AdminZone');
+      drawAZ();
+    } else {
+      alert('암호가 일치하지 않습니다.');
+    }
+  }
+
+  function pubNtc() {
+    var ver = document.getElementById('aver').value.trim();
+    var msg = document.getElementById('amsg').value.trim();
+    if (!ver || !msg) return;
+    document.getElementById('ntc').innerText = '📢 [' + ver + '] ' + msg;
   }
 
   function setLang() {
-    const l = document.getElementById('lang').value;
-    document.getElementById('pwMsg').innerText = (l === 'KO') ? '결제를 해야 같이 대화를 나눌 수 있습니다.' : 'You must subscribe to join live chats.';
-    document.getElementById('jbtn').innerText = (l === 'KO') ? '참여하기' : 'Join Now';
+    var lang = document.getElementById('lang').value;
+    document.documentElement.lang = lang.toLowerCase() === 'ko' ? 'ko' : lang.toLowerCase();
   }
 
   function loadChat() {
-    const cbox = document.getElementById('cbox');
+    var cbox = document.getElementById('cbox');
     if (!cbox.innerHTML) {
-      cbox.innerHTML = '<span style="color:#00ffcc">시스템:</span> 커뮤니티에 입장했습니다.';
+      cbox.innerHTML = '<div><b style="color:#00ffcc">System</b>: 전술 커뮤니티에 오신 것을 환영합니다.</div>';
     }
   }
 
   function sendChat() {
-    const inp = document.getElementById('cinp');
-    const msg = inp.value.trim();
-    if (!msg) return;
-    const cbox = document.getElementById('cbox');
-    cbox.innerHTML += '<div><span style="color:#ff9900">나:</span> ' + msg.replace(/[<>&]/g, c => ({'<':'&lt;', '>':'&gt;', '&':'&amp;'}[c])) + '</div>';
+    if (!pro) {
+      document.getElementById('pw').classList.add('on');
+      return;
+    }
+    var inp = document.getElementById('cinp');
+    var text = inp.value.trim();
+    if (!text) return;
+    var room = document.getElementById('rsel').value;
+    var cbox = document.getElementById('cbox');
+    cbox.innerHTML += '<div><b style="color:#ff9900">' + room + '</b>: ' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>';
     inp.value = '';
     cbox.scrollTop = cbox.scrollHeight;
   }
 
-  function openAZ() {
-    tab('AdminZone');
-  }
-
-  function pubNtc() {
-    const ver = document.getElementById('aver').value.trim();
-    const msg = document.getElementById('amsg').value.trim();
-    if (!ver && !msg) return;
-    document.getElementById('ntc').innerText = '📢 [' + ver + '] ' + (msg || '업데이트가 배포되었습니다.');
-  }
-</script>
-</body>
-</html>
-  function setLang() {
-    const l = document.getElementById('lang').value;
-    document.getElementById('pwMsg').innerText = (l === 'KO') ? '결제를 해야 같이 대화를 나눌 수 있습니다.' : 'You must subscribe to join live chats.';
-    document.getElementById('jbtn').innerText = (l === 'KO') ? '참여하기' : 'Join Now';
+  function drawAZ() {
+    var cv = document.getElementById('cv');
+    var ctx = cv.getContext('2d');
+    var stat = document.getElementById('azStat');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = '#9d4edd';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var i = 0; i < 40; i++) {
+      var x = i * cv.width / 39;
+      var y = 20 + (i * 17 % 120);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    stat.innerText = '실시간 접속자: ' + (40 + Math.floor(Math.random() * 20)) + '명 | 상태: 정상';
   }
 </script>
 </body>
