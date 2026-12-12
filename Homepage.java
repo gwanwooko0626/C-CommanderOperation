@@ -4,6 +4,8 @@ import java.io.*;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -148,4 +150,13 @@ public class Homepage {
             + "<option value='PT'>Português</option><option value='FR'>Français</option><option value='DE'>Deutsch</option><option value='RU'>Русский</option><option value='VI'>Tiếng Việt</option>";
         return s + b;
     }
+
+    private static String getWebPage1() {
+        try {
+            return Files.readString(Paths.get("index.html"), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "<h1>index.html not found</h1>";
+        }
+    }
 }
+

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>CommanderOperation</title>
+<style>
+  body { background:#06060a; color:#eef2f6; font-family:sans-serif; margin:0; overflow-x:hidden; }
+  .hdr { position:sticky; top:0; z-index:10; background:#0c0c14; border-bottom:1px solid #232332; padding:14px 28px; display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-family:'Times New Roman',serif; font-style:italic; font-weight:bold; font-size:28px; color:#fff; cursor:pointer; transform:skewX(-8deg); }
+  .ntc { background:#221706; color:#ffd166; padding:8px 28px; font-family:monospace; font-size:13px; border-bottom:1px solid #553800; }
+  .nav { display:none; background:#0e0e16; padding:10px 28px; gap:12px; border-bottom:1px solid #232332; }
+  .nav.on { display:flex; }
+  .pill { background:#1a1a26; color:#ccc; border:none; padding:8px 20px; border-radius:6px; font-weight:bold; cursor:pointer; }
+  .pill.sel, .pill:hover { background:#ff9900; color:#000; }
+  .wrap { max-width:880px; margin:40px auto; padding:0 20px 100px; }
+  .card { background:#11111a; border:1px solid #242436; border-radius:12px; padding:34px; margin-bottom:32px; opacity:0; transform:translateY(30px); transition:0.6s; }
+  .card.vis { opacity:1; transform:translateY(0); }
+  .join { background:transparent; color:#fff; border:2px solid #fff; padding:14px 48px; font-size:18px; font-weight:bold; border-radius:8px; cursor:pointer; transition:0.25s; }
+  .join:hover { background:#fff; color:#000; }
+  .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:50; }
+  .modal.on { display:flex; }
+  .mbox { background:#13131e; border:1px solid #35354f; padding:28px; border-radius:12px; width:420px; }
+  .inp { width:100%; box-sizing:border-box; background:#1b1b28; border:1px solid #333; color:#fff; padding:10px; border-radius:6px; margin-bottom:10px; }
+  .nextbtn { width:100%; padding:12px; border:none; border-radius:8px; font-weight:bold; font-size:15px; background:#00e676; color:#000; cursor:pointer; transition:0.25s; }
+  .nextbtn:hover { background:#ff2a55; color:#fff; }
+  .dash { display:none; max-width:1100px; margin:24px auto; padding:0 20px; }
+  .dash.on { display:block; }
+  .panel { background:#11111a; border:1px solid #242436; border-radius:12px; padding:22px; }
+  .paywall { position:fixed; right:-340px; top:130px; width:300px; background:#fff; color:#000; padding:24px; border-radius:12px 0 0 12px; box-shadow:-8px 8px 30px rgba(0,0,0,0.7); transition:0.35s; z-index:40; }
+  .paywall.on { right:0; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo" onclick="goMain()">CommanderOperation</div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <span id="clk" style="font-family:monospace;color:#00ffcc;font-size:13px"></span>
+    <select id="lang" onchange="setLang()" style="background:#181824;color:#fff;border:1px solid #333;padding:5px;border-radius:6px">
+      <option value="KO">한국어</option><option value="EN">English</option><option value="JA">日本語</option><option value="ZH">中文</option><option value="ES">Español</option>
+      <option value="PT">Português</option><option value="FR">Français</option><option value="DE">Deutsch</option><option value="RU">Русский</option><option value="VI">Tiếng Việt</option>
+      <option value="TH">ไทย</option><option value="ID">Indonesia</option><option value="TL">Tagalog</option><option value="HI">हिन्दी</option><option value="PL">Polski</option>
+      <option value="IT">Italiano</option><option value="TR">Türkçe</option><option value="AR">العربية</option><option value="NL">Nederlands</option><option value="SV">Svenska</option>
+    </select>
+    <button onclick="openAZ()" style="background:#1c1226;color:#c77dff;border:1px solid #5a189a;padding:6px 12px;border-radius:6px;font-weight:bold;cursor:pointer">Admin Zone (AZ)</button>
+  </div>
+</div>
+
+<div class="ntc" id="ntc">📢 [v0.1.0] 로딩 중...</div>
+
+<div class="nav" id="nav">
+  <button class="pill sel" id="p-Community" onclick="tab('Community')">Community</button>
+  <button class="pill" id="p-Commanding" onclick="tab('Commanding')">Commanding</button>
+  <button class="pill" id="p-Ranking" onclick="tab('Ranking')">Ranking</button>
+</div>
+
+<div class="wrap" id="land">
+  <div class="card vis"><h2 style="color:#00ffcc">TDS · TDX · TTD 24/7 실시간 전술 사령부</h2><p>C++ 초저지연 복소평면(z = x + iy) 추적과 AI 지형 비전 시스템. 100% 게임사 약관 준수.</p></div>
+  <div class="card"><h2 style="color:#00ffcc">💬 휘발성 KST 커뮤니티 & AI 요약</h2><p>전략 & 컨설팅, T.w.P, H.P. 3개 채널 운영. 매일 KST 00:00 초기화 및 별표(★) 대화 AI 이메일 요약, 유해어 3회 누적 시 7일 정지.</p></div>
+  <div class="card"><h2 style="color:#00ffcc">🎯 [M · O · Y · T] 실전 단축키</h2><p>[M] 뒤처진 타워 핑 | [O] 다음 웨이브 적/감지 브리핑 | [Y] 지형 스캔 & 전술 생성 | [T] 다음 배치 공간 핀 + TTS 음성 지시</p></div>
+  <div style="text-align:center;margin-top:40px"><button class="join" id="jbtn" onclick="document.getElementById('mSign').classList.add('on')">참여하기</button></div>
+</div>
+
+<div class="dash" id="dash">
+  <div class="paywall" id="pw">
+    <div style="color:#7b2cbf;font-weight:bold;font-size:12px">🔒 PRO ACCESS REQUIRED</div>
+    <h3 id="pwMsg" style="margin:12px 0">결제를 해야 같이 대화를 나눌 수 있습니다.</h3>
+    <button onclick="unlock()" style="width:100%;background:#000;color:#fff;border:none;padding:12px;border-radius:6px;font-weight:bold;cursor:pointer">⚡ Pro 잠금 해제 / 쿠폰 적용</button>
+  </div>
+
+  <div class="panel" id="s-Community">
+    <h3 style="color:#ff9900">💬 KST 실시간 커뮤니티</h3>
+    <div id="cbox" style="background:#09090e;height:240px;overflow-y:auto;padding:12px;border-radius:8px;margin-bottom:10px;font-family:monospace"></div>
+    <div style="display:flex;gap:8px">
+      <select id="rsel" style="background:#181824;color:#fff;padding:8px;border-radius:6px"><option>전략 & 컨설팅</option><option>Talking with Pro</option><option>Helping Party</option></select>
+      <input id="cinp" class="inp" style="margin:0" placeholder="메시지 입력">
+      <button onclick="sendChat()" style="background:#00ffcc;color:#000;border:none;padding:0 18px;border-radius:6px;font-weight:bold;cursor:pointer">전송</button>
+    </div>
+  </div>
+
+  <div class="panel" id="s-Commanding" style="display:none">
+    <h3 style="color:#00ffcc">🎯 Commanding 작전 통제실</h3>
+    <p>로컬 Data.py + Operation.dll 실행 시 로블록스 화면 위에 [M], [O], [Y], [T] 단축키와 복소평면 핑이 작동합니다.</p>
+  </div>
+
+  <div class="panel" id="s-Ranking" style="display:none">
+    <h3 style="color:#ffd166">🏆 레벨 티어별 우승의 아카이브</h3>
+    <p>👑 [데일리 1위] PODO_Advisor (TDS Lv.720 | 2026 LEGEND | Monthly x5) — 좋아요 48 · 댓글 19</p>
+  </div>
+
+  <div class="panel" id="s-AdminZone" style="display:none">
+    <h3 style="color:#c77dff">🛡️ ADMIN ZONE (AZ) // 실시간 접속 그래프</h3>
+    <div id="azStat" style="margin-bottom:12px;font-family:monospace;color:#00ffcc"></div>
+    <canvas id="cv" width="800" height="200" style="background:#09090f;width:100%;border-radius:8px"></canvas>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <input id="aver" class="inp" style="width:120px;margin:0" value="v0.1.1">
+      <input id="amsg" class="inp" style="margin:0" placeholder="업데이트 공지 입력">
+      <button onclick="pubNtc()" style="background:#9d4edd;color:#fff;border:none;padding:0 18px;border-radius:6px;font-weight:bold;cursor:pointer">배포</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mSign"><div class="mbox"><h3>CommanderOperation 가입</h3><input class="inp" placeholder="로블록스 닉네임"><input class="inp" placeholder="이메일"><input class="inp" type="number" placeholder="게임 레벨 (예: 684)"><button class="nextbtn" onclick="startTut()">가입 및 튜토리얼</button></div></div>
+<div class="modal" id="mTut"><div class="mbox"><h3 id="tt">TUTORIAL 1/4: [M] 레이더</h3><p id="td" style="color:#ccc;line-height:1.6">[M] 키로 뒤처진 타워와 서포트 우선순위 Top-3를 스캔합니다.</p><button class="nextbtn" onclick="nextTut()">다음</button></div></div>
+
+<script>
+  let login = false, pro = false, ts = 0;
+  const tlist = [
+    ['TUTORIAL 1/4: [M] 레이더', '[M] 키로 뒤처진 타워와 서포트 우선순위 Top-3를 스캔합니다.'],
+    ['TUTORIAL 2/4: [O,Y,T] 단축키', '[O] 다음 웨이브 적 감지, [Y] 지형 매칭, [T] 다음 전술 공간 핀 + 음성 지시!'],
+    ['TUTORIAL 3/4: KST 커뮤니티', '매일 KST 00:00 초기화 및 별표(★) AI 요약 이메일 발송, 유해어 3회 시 7일 정지.'],
+    ['TUTORIAL 4/4: 우승 아카이브', '동일 레벨 리그끼리 경쟁하고 데일리·먼슬리·애뉴얼 우승 스펙을 쌓으세요!']
+  ];
+
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('vis');
+  }), { threshold: 0.15 });
+  document.querySelectorAll('.card').forEach(c => obs.observe(c));
+
+  setInterval(() => {
+    document.getElementById('clk').innerText = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' })).toTimeString().split(' ')[0] + ' KST';
+  }, 1000);
+
+  function goMain() {
+    if (!login) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else tab('Commanding');
+  }
+
+  function startTut() {
+    document.getElementById('mSign').classList.remove('on');
+    ts = 0;
+    document.getElementById('mTut').classList.add('on');
+  }
+
+  function nextTut() {
+    ts++;
+    if (ts < 4) {
+      document.getElementById('tt').innerText = tlist[ts][0];
+      document.getElementById('td').innerText = tlist[ts][1];
+    } else {
+      document.getElementById('mTut').classList.remove('on');
+      login = true;
+      document.getElementById('land').style.display = 'none';
+      document.getElementById('nav').classList.add('on');
+      document.getElementById('dash').classList.add('on');
+      tab('Community');
+    }
+  }
+
+  function tab(s) {
+    ['Community', 'Commanding', 'Ranking', 'AdminZone'].forEach(x => {
+      document.getElementById('s-' + x).style.display = (x === s) ? 'block' : 'none';
+      const p = document.getElementById('p-' + x);
+      if (p) p.classList.toggle('sel', x === s);
+    });
+    const pw = document.getElementById('pw');
+    if (s === 'Community' && !pro) {
+      pw.classList.add('on');
+      loadChat();
+    } else {
+      pw.classList.remove('on');
+    }
+  }
+
+  function unlock() {
+    pro = true;
+    document.getElementById('pw').classList.remove('on');
