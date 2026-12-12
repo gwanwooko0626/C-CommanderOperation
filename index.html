@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <title>CommanderOperation</title>
+<link id="fav" rel="icon" type="image/png" href="">
 <style>
-  body{background:#06060a;color:#eef2f6;font-family:sans-serif;margin:0;overflow-x:hidden}
+  body{background:#06060a;color:#eef2f6;font-family:sans-serif;margin:0}
   .hdr{position:sticky;top:0;z-index:20;background:#0c0c14;border-bottom:1px solid #232332;padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
   .logo{font-family:'Times New Roman',serif;font-style:italic;font-weight:bold;font-size:28px;color:#fff;cursor:pointer;transform:skewX(-8deg)}.logo:hover{color:#FFD700}
   .ntc{background:#221706;color:#ffd166;padding:8px 24px;font-family:monospace;font-size:13px;border-bottom:1px solid #553800;display:flex;justify-content:space-between}
   .gvg{background:linear-gradient(90deg,#1a0b2e,#3b0764,#1a0b2e);color:#00ffcc;padding:9px 24px;font-family:monospace;font-size:13px;font-weight:bold;border-bottom:1px solid #7e22ce;display:flex;justify-content:space-between;cursor:pointer}
   .nav{display:none;background:#0e0e16;padding:10px 24px;gap:10px;border-bottom:1px solid #232332;flex-wrap:wrap}.nav.on{display:flex}
   .pill{background:#1a1a26;color:#ccc;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer}.pill.sel,.pill:hover{background:#ff9900;color:#000}
-  .hero{text-align:center;padding:85px 20px 65px;border-bottom:1px solid #181824;background:radial-gradient(circle at center,#121524 0%,#06060a 75%)}
-  .hero h1{font-size:40px;margin:0 0 14px 0;color:#fff}.hero p{color:#9ca3af;font-size:16px;margin:0 0 28px 0}
+  .hero{text-align:center;padding:80px 20px 60px;border-bottom:1px solid #181824;background:radial-gradient(circle at center,#121524 0%,#06060a 75%)}
   .join{background:transparent;color:#fff;border:2px solid #fff;padding:14px 52px;font-size:18px;font-weight:bold;border-radius:8px;cursor:pointer;transition:0.25s}.join:hover{background:#fff;color:#000}
-  .wrap{max-width:860px;margin:36px auto;padding:0 20px 90px}
-  .card{background:#11111a;border:1px solid #242436;border-radius:14px;padding:32px;margin-bottom:28px}
+  .wrap{max-width:860px;margin:36px auto;padding:0 20px 80px}
+  .card{background:#11111a;border:1px solid #242436;border-radius:14px;padding:30px;margin-bottom:24px}
   .modal{display:none;position:fixed;inset:0;background:rgba(4,6,12,0.88);justify-content:center;align-items:center;z-index:60}.modal.on{display:flex}
   .mbox{position:relative;background:#131624;border:1px solid #00ffcc;padding:26px;border-radius:14px;width:430px;max-width:92vw}
   .close-x{position:absolute;top:12px;right:16px;background:transparent;border:none;color:#8892a4;font-size:20px;font-weight:bold;cursor:pointer}.close-x:hover{color:#ff2a55}
@@ -31,9 +31,13 @@
 <body>
 <div class="hdr">
   <div class="logo" onclick="goMain()">CommanderOperation</div>
-  <div style="display:flex;gap:8px;align-items:center">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <span id="cpBadge" style="display:none;background:#1c1917;border:1px solid #FFD700;color:#FFD700;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:12px">1,000 CP</span>
     <span id="ubadge" style="font-family:monospace;color:#00ffcc;font-size:12px"></span>
+    <span id="clk" style="font-family:monospace;color:#00ffcc;font-size:12px"></span>
+    <select id="lang" onchange="setLang()" style="background:#181824;color:#fff;border:1px solid #333;padding:5px;border-radius:6px">
+      <option value="KO">한국어</option><option value="EN">English</option><option value="JA">日本語</option><option value="ZH">中文</option><option value="ES">Español</option>
+    </select>
     <button id="logoutBtn" onclick="doLogout()" style="display:none;background:#2b141a;color:#ff6688;border:1px solid #ff2a55;padding:5px 10px;border-radius:6px;cursor:pointer">로그아웃</button>
     <button onclick="openAZ()" style="background:#1c1226;color:#c77dff;border:1px solid #5a189a;padding:6px 12px;border-radius:6px;font-weight:bold;cursor:pointer">Admin Zone (AZ)</button>
   </div>
@@ -49,9 +53,9 @@
 </div>
 <div id="land">
   <div class="hero">
-    <h1>Welcome to Commander Operation</h1>
-    <p>5대 타워 디펜스(TDS · TDX · TTD · RTD · LTD) 초저지연 퀀트 전술 사령부</p>
-    <button class="join" id="jbtn" onclick="openSign()">참여하기</button>
+    <h1 style="font-size:40px;margin:0 0 14px 0">Welcome to Commander Operation</h1>
+    <p style="color:#9ca3af;margin:0 0 28px 0">5대 타워 디펜스(TDS · TDX · TTD · RTD · LTD) 초저지연 퀀트 전술 사령부</p>
+    <button class="join" id="jbtn" onclick="openSign()">가입하기</button>
   </div>
   <div class="wrap">
     <div class="card"><h2 style="color:#ff9900">커뮤니티 (Community)</h2><p>자신과 비슷한 사람 또는 높은 사람들과 이야기를 하며 경험부터 파티를 맺어 기지를 디펜스해보는 액티비티입니다.</p></div>
@@ -60,7 +64,7 @@
   </div>
 </div>
 <div class="dash" id="dash">
-  <div class="paywall" id="pw"><div style="color:#7b2cbf;font-weight:bold;font-size:12px">UPGRADE REQUIRED</div><h3 style="margin:10px 0">결제를 해야 같이 대화를 나눌 수 있습니다.</h3><button onclick="document.getElementById('mPay').classList.add('on')" style="width:100%;background:#000;color:#fff;border:none;padding:12px;border-radius:6px;font-weight:bold;cursor:pointer">등급 업그레이드 / 삼성페이</button></div>
+  <div class="paywall" id="pw"><div style="color:#7b2cbf;font-weight:bold;font-size:12px">UPGRADE REQUIRED</div><h3 id="pwMsg" style="margin:10px 0">결제를 해야 같이 대화를 나눌 수 있습니다.</h3><button onclick="document.getElementById('mPay').classList.add('on')" style="width:100%;background:#000;color:#fff;border:none;padding:12px;border-radius:6px;font-weight:bold;cursor:pointer">등급 업그레이드 / 삼성페이</button></div>
   <div class="panel" id="s-Community">
     <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3 style="color:#ff9900;margin:0">KST 실시간 커뮤니티</h3><button onclick="createRoom()" style="background:#1e293b;color:#00ffcc;border:1px solid #00ffcc;padding:6px 12px;border-radius:6px;cursor:pointer">+ 방 개설 (AC 전용)</button></div>
     <div id="cbox" style="background:#09090e;height:200px;overflow-y:auto;padding:12px;border-radius:8px;margin-bottom:8px;font-family:monospace"></div>
@@ -73,4 +77,3 @@
   <div class="panel" id="s-Ranking" style="display:none"><h3 style="color:#ffd166">명예의 전당</h3><p>[2026 HCDC CHAMPION] PODO_Advisor (TDS Lv.720 | 100,000 CP)</p></div>
   <div class="panel" id="s-AdminZone" style="display:none"><h3 style="color:#c77dff">ADMIN ZONE (AZ)</h3><div id="azStat" style="margin-bottom:10px;font-family:monospace;color:#00ffcc"></div><canvas id="cv" width="800" height="150" style="background:#09090f;width:100%;border-radius:8px"></canvas><div style="display:flex;gap:8px;margin-top:10px"><input id="aver" class="inp" style="width:90px;margin:0" value="v0.2.1"><input id="amsg" class="inp" style="margin:0" placeholder="공지 입력"><button onclick="pubNtc()" style="background:#9d4edd;color:#fff;border:none;padding:0 14px;border-radius:6px;cursor:pointer">배포</button><button onclick="rollHcdc()" style="background:#FFD700;color:#000;border:none;padding:0 14px;border-radius:6px;font-weight:bold;cursor:pointer">HCDC 추첨</button></div></div>
 </div>
-<div class="modal" id="mSign"><div class="mbox"><button class="close-x" onclick="closeAll()">✕</button><h3>로블록스 계정 인증</h3><input id="rname" class="inp" placeholder="로블록스 닉네임"><button onclick="issueCode()" style="width:100%;background:#2563eb;color:#fff;border:none;padding:10px;border-radius:6px;font-weight:bold;margin-bottom:10px;cursor:pointer">1단계: 인증 코드 발급</button><div id="step2" style="display:none;background:#080a12;padding:12px;border-radius:8px"><div style="color:#ffd166;font-size:13px">로블록스 소개(About)에 입력 후 확인:</div><div id="codeBox" style="background:#000;color:#00ffcc;font-family:monospace;font-size:18px;font-weight:bold;text-align:center;padding:8px;margin:8px 0"></div><button class="nextbtn" onclick="doneAuth()">인증 완료 및 입장</button></div></div></div>

@@ -1,9 +1,37 @@
-#include <cmath>
-#include <complex>
-#include <vector>
-#include <algorithm>
+// Keep this source self-contained so it does not depend on an IntelliSense/C++
+// include-path configuration for standard-library headers.
+namespace operation_detail {
+
+const double PI = 3.14159265358979323846;
+
+inline double sin_cos_term(double x, bool sine) {
+    x -= 2.0 * PI * static_cast<int>(x / (2.0 * PI));
+    if (x > PI) x -= 2.0 * PI;
+    if (x < -PI) x += 2.0 * PI;
+
+    double term = sine ? x : 1.0;
+    double sum = term;
+    for (int n = 1; n <= 16; ++n) {
+        term *= -(x * x) / (double)((sine ? 2 * n : (2 * n - 1)) *
+                                    (sine ? (2 * n + 1) : (2 * n)));
+        sum += term;
+    }
+    return sum;
+}
+
+inline double cos_approx(double x) { return sin_cos_term(x, false); }
+inline double sin_approx(double x) { return sin_cos_term(x, true); }
+
+inline int round_to_int(double value) {
+    if (value >= 0.0) return static_cast<int>(value + 0.5);
+    return static_cast<int>(value - 0.5);
+}
+
+}
 
 extern "C" {
+
+    using namespace operation_detail;
 
     // Python Data.py의 TowerInput 구조체와 1:1 매칭
     struct TowerInput {
@@ -51,11 +79,9 @@ extern "C" {
         double avg_tier = total_tier / count;
 
         // 2. 복소평면 회전·스케일 연산자 생성: R = s * e^(i * theta)
-        const double PI = 3.14159265358979323846;
         double theta_rad = angle_deg * (PI / 180.0);
-        std::complex<double> z_center(center_x, center_y);
-        std::complex<double> delta_t(shift_x, shift_y);
-        std::complex<double> rotor = std::polar(zoom, theta_rad);
+        double cos_theta = cos_approx(theta_rad);
+        double sin_theta = sin_approx(theta_rad);
 
         // 3. 각 타워별 우선순위 점수 및 보정된 화면 좌표 산출
         for (int i = 0; i < count; ++i) {
@@ -74,16 +100,23 @@ extern "C" {
             }
 
             // 복소수 좌표 변환 공식: z_new = z_c + (z0 - z_c) * s * e^(i*theta) + delta_T
-            std::complex<double> z0(towers[i].z0_real, towers[i].z0_imag);
-            std::complex<double> z_new = z_center + (z0 - z_center) * rotor + delta_t;
+            // (a + ib) * (s cos(theta) + i s sin(theta))를 실수 연산으로 계산
+            double dx = towers[i].z0_real - center_x;
+            double dy = towers[i].z0_imag - center_y;
+            double scaled_cos = zoom * cos_theta;
+            double scaled_sin = zoom * sin_theta;
+            double rotated_x = dx * scaled_cos - dy * scaled_sin;
+            double rotated_y = dx * scaled_sin + dy * scaled_cos;
+            double z_new_x = center_x + rotated_x + shift_x;
+            double z_new_y = center_y + rotated_y + shift_y;
 
             out_results[i].id = towers[i].id;
             out_results[i].avg_tier = avg_tier;
             out_results[i].priority_score = score;
             out_results[i].lag_value = lag;
             out_results[i].missing_crosspath = miss_cp;
-            out_results[i].z_new_x = static_cast<int>(std::round(z_new.real()));
-            out_results[i].z_new_y = static_cast<int>(std::round(z_new.imag()));
+            out_results[i].z_new_x = round_to_int(z_new_x);
+            out_results[i].z_new_y = round_to_int(z_new_y);
         }
 
         return count;
