@@ -42,9 +42,11 @@ GAME_PROFILES = {
     }
 }
 
+
 def extract_towers(text, tower_list):
     low = text.lower()
     return [tw for tw in tower_list if tw.lower() in low]
+
 
 def process_video(vid_info, tower_list):
     time.sleep(random.uniform(0.2, 0.5))
@@ -63,10 +65,8 @@ def process_video(vid_info, tower_list):
     towers = extract_towers(combined, tower_list) or tower_list[:5]
     return {"title": title, "url": f"https://youtube.com{vid_id}", "towers": towers[:5]}
 
+
 def run_swarm_learning():
-    print("==========================================================")
-    print(" CommanderOperation // 5-GAME 2-TRACK SWARM LEARNER")
-    print("==========================================================")
     kb = {}
     for game, prof in GAME_PROFILES.items():
         print(f"\n[{game}] 최신 공략 탐색 및 병렬 학습 중...")
@@ -96,6 +96,7 @@ def run_swarm_learning():
     with open(KB_FILE, "w", encoding="utf-8") as f:
         json.dump(kb, f, ensure_ascii=False, indent=2)
     print(f"\n🎯 5대 게임 공략 학습 완료 -> '{KB_FILE}' 저장!")
+
 
 if __name__ == "__main__":
     run_swarm_learning()

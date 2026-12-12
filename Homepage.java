@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -23,11 +24,22 @@ public class Homepage {
         ops.add(new String[]{"1", "RTD 4인 레이드 퀀트 계산기 추가", "12400", "3100"});
         ops.add(new String[]{"2", "LTD 보스 방어력 관통 시뮬레이터", "9800", "4200"});
 
+        // 매일 KST 00:00 일반 채팅 자동 초기화 스케줄러
+        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+        scheduler.scheduleAtFixedRate(() -> {
+            ZonedDateTime nowKst = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
+            if (nowKst.getHour() == 0 && nowKst.getMinute() == 0) {
+                chats.clear();
+                chats.add(new String[]{"T.w.P", "SYSTEM", "KST 00:00 자정이 되어 일반 대화 기록이 초기화되었습니다."});
+            }
+        }, 0, 1, TimeUnit.MINUTES);
+
         HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
         server.createContext("/", Homepage::serveHtml);
         server.createContext("/api/chat", Homepage::handleChat);
         server.createContext("/api/op", Homepage::handleOp);
         server.createContext("/api/az", Homepage::handleAz);
+        server.createContext("/api/heartbeat", Homepage::handleHeartbeat);
         server.setExecutor(Executors.newCachedThreadPool());
         server.start();
         System.out.println("SERVER ONLINE -> http://localhost:" + PORT);
@@ -42,11 +54,19 @@ public class Homepage {
     }
 
     private static String param(String b, String k) {
+        if (b == null) return "";
         for (String p : b.split("&")) {
             String[] kv = p.split("=");
             if (kv.length == 2 && kv[0].equals(k)) return URLDecoder.decode(kv[1], StandardCharsets.UTF_8).trim();
         }
         return "";
+    }
+
+    private static void handleHeartbeat(HttpExchange ex) throws IOException {
+        String query = ex.getRequestURI().getQuery();
+        String user = param(query, "user");
+        if (!user.isEmpty()) sessions.put(user, "COMMANDING");
+        sendJson(ex, "{\"ok\":true,\"cnt\":" + sessions.size() + "}");
     }
 
     private static void handleChat(HttpExchange ex) throws IOException {
