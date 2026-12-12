@@ -3,344 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Commander Operation // 5-Game Quant Tactical Terminal</title>
+  <title>Commander Operation</title>
   <style>
-    :root {
-      --bg-dark: #08080a;
-      --bg-panel: #111116;
-      --bg-card: #181820;
-      --border: #2a2a36;
-      --gold: #f5b942;
-      --cyan: #00e5ff;
-      --purple: #c77dff;
-      --text-main: #f1f1f5;
-      --text-dim: #9494a8;
-      --call: #00d26a;
-      --put: #ff4757;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #08080a; color: #f1f1f5; font-family: 'Malgun Gothic', sans-serif; line-height: 1.5; }
+    button, input, a { cursor: pointer; }
 
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.5;
-    }
-
-    /* 상단 헤더 (항상 최상단에서 클릭 보장) */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: rgba(12, 12, 16, 0.96);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      position: sticky; top: 0; z-index: 100;
+      background: #101015; border-bottom: 1px solid #2a2a36;
+      padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
 
     .brand {
-      font-family: 'Consolas', monospace;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--gold);
+      font-family: 'Times New Roman', Times, serif;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 1.65rem;
+      color: #ffd700;
       letter-spacing: 1px;
       cursor: pointer;
     }
 
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .badge-cp {
-      background: #1f1b10;
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 5px 12px;
-      border-radius: 6px;
-      font-weight: bold;
-      font-size: 0.9rem;
-    }
-
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
-      padding: 7px 14px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: all 0.15s ease;
-    }
-
-    button:hover { border-color: var(--gold); transform: translateY(-1px); }
-
-    .btn-primary { background: var(--gold); color: #08080a; border: none; font-weight: 800; }
+    .nav-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button { background: #1a1a24; color: #fff; border: 1px solid #3a3a4a; padding: 7px 14px; border-radius: 6px; font-weight: bold; }
+    button:hover { border-color: #ffd700; }
+    .btn-gold { background: #f5b942; color: #000; border: none; }
     .btn-az { background: #2b1116; border-color: #ff4757; color: #ff6b81; }
     .btn-az:hover { background: #ff4757; color: #fff; }
 
-    .status-bar {
-      background: #14141c;
-      border-bottom: 1px solid var(--border);
-      padding: 8px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--cyan);
-    }
-
-    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .status-bar { background: #14141c; border-bottom: 1px solid #2a2a36; padding: 8px 24px; display: flex; justify-content: space-between; font-size: 0.85rem; color: #00e5ff; flex-wrap: wrap; gap: 8px; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
     .hidden { display: none !important; }
 
-    /* ================= 1. 로그인 전 메인메뉴 (Landing) ================= */
-    .hero {
-      background: linear-gradient(135deg, #13131a 0%, #1c1726 100%);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 48px 32px;
-      text-align: center;
-      margin-bottom: 28px;
-    }
+    .hero { background: linear-gradient(135deg, #13131a, #1d1728); border: 1px solid #2a2a36; border-radius: 12px; padding: 44px 24px; text-align: center; margin-bottom: 24px; }
+    .hero h1 { font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 2.3rem; color: #ffd700; margin-bottom: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: #121218; border: 1px solid #2a2a36; border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+    .card h2 { color: #00e5ff; font-size: 1.1rem; margin-bottom: 8px; }
 
-    .hero h1 { font-size: 2.1rem; color: var(--gold); margin-bottom: 10px; }
-    .hero p { color: var(--text-dim); font-size: 1.05rem; margin-bottom: 24px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid #2a2a36; padding-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn.active { background: #f5b942; color: #000; border-color: #f5b942; }
+    .sec { display: none; }
+    .sec.active { display: block; }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 18px;
-    }
+    .comm-box { position: relative; background: #121218; border: 1px solid #2a2a36; border-radius: 10px; padding: 20px; min-height: 320px; }
+    .paywall { position: absolute; inset: 0; background: rgba(8,8,10,0.92); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; }
+    .chat-log { height: 180px; overflow-y: auto; background: #09090d; border: 1px solid #2a2a36; padding: 10px; border-radius: 6px; margin: 10px 0; }
+    input[type="text"] { background: #09090d; border: 1px solid #3a3a4a; color: #fff; padding: 8px 12px; border-radius: 6px; width: 70%; cursor: text; }
 
-    .card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 22px;
-      margin-bottom: 20px;
-    }
+    .dl-box { text-decoration: none; background: #14141d; border: 1px solid #3a3a4a; border-radius: 10px; padding: 12px 20px; display: flex; align-items: center; gap: 12px; color: #fff; }
+    .dl-box:hover { border-color: #ffd700; }
 
-    .card h2 { font-size: 1.15rem; color: var(--cyan); margin-bottom: 10px; }
-    .card p { font-size: 0.92rem; color: var(--text-dim); }
-
-    /* ================= 2. 로그인 후 메인메뉴 (Dashboard) ================= */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn { padding: 8px 16px; font-size: 0.95rem; background: var(--bg-panel); }
-    .tab-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
-
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .community-wrapper {
-      position: relative;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
-      min-height: 360px;
-      margin-bottom: 20px;
-    }
-
-    .paywall-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      background: rgba(8, 8, 10, 0.92);
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-    }
-
-    .room-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-
-    .chat-box {
-      background: #0b0b0e;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      height: 220px;
-      overflow-y: auto;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .chat-msg { margin-bottom: 8px; font-size: 0.9rem; }
-    .chat-user { color: var(--gold); font-weight: bold; margin-right: 6px; }
-    .chat-input-row { display: flex; gap: 8px; }
-
-    input[type="text"] {
-      flex: 1;
-      background: #0b0b0e;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 12px;
-      border-radius: 6px;
-    }
-
-    .cmd-list { list-style: none; display: grid; gap: 10px; }
-    .cmd-list li {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-    }
-    .cmd-list code {
-      background: #252532;
-      color: var(--gold);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-family: Consolas, monospace;
-    }
-
-    .op-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .btn-call { background: rgba(0, 210, 106, 0.15); border-color: var(--call); color: var(--call); }
-    .btn-put { background: rgba(255, 71, 87, 0.15); border-color: var(--put); color: var(--put); }
-
-    /* 모달 팝업 (평소 display:none 으로 클릭 방해 없음) */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(0, 0, 0, 0.82);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      background: #14141b;
-      border: 1px solid var(--gold);
-      border-radius: 12px;
-      width: 100%;
-      max-width: 440px;
-      padding: 24px;
-      position: relative;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      background: transparent;
-      border: none;
-      font-size: 1.2rem;
-      color: var(--text-dim);
-    }
-
-    .tier-option {
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      padding: 12px;
-      border-radius: 8px;
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    footer {
-      margin-top: 40px;
-      padding: 20px 24px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--text-dim);
-      font-size: 0.85rem;
-    }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 9999; align-items: center; justify-content: center; }
+    .modal.open { display: flex; }
+    .modal-box { background: #15151e; border: 1px solid #ffd700; border-radius: 12px; padding: 24px; width: 420px; max-width: 92%; position: relative; }
+    .close-btn { position: absolute; top: 12px; right: 12px; background: transparent; border: none; color: #aaa; font-size: 1.2rem; }
   </style>
 </head>
 <body>
 
-  <!-- 상단 네비게이션 -->
   <header>
-    <div class="brand" onclick="location.reload()">COMMANDER OPERATION</div>
+    <div class="brand" onclick="location.reload()">Commander Operation</div>
 
-    <!-- 로그인 전 헤더 버튼 -->
-    <div class="header-controls" id="nav-guest">
-      <button type="button" onclick="openModal('auth-modal')">로그인</button>
-      <button type="button" class="btn-primary" onclick="openModal('auth-modal')">가입하기</button>
-      <button type="button" class="btn-az" onclick="openModal('az-modal')">Admin Zone (AZ)</button>
+    <div class="nav-group" id="guest-nav">
+      <button type="button" onclick="openM('modal-auth')">로그인 / 가입하기</button>
+      <button type="button" class="btn-az" onclick="openM('modal-az')">Admin Zone (AZ)</button>
     </div>
 
-    <!-- 로그인 후 헤더 버튼 -->
-    <div class="header-controls hidden" id="nav-member">
-      <span class="badge-cp" id="cp-display">1,000 CP</span>
-      <span id="user-badge" style="font-size:0.85rem; color:var(--cyan);">Commander [FREE]</span>
-      <button type="button" class="btn-primary" onclick="openModal('upgrade-modal')">등급 업그레이드</button>
-      <button type="button" class="btn-az" onclick="openModal('az-modal')">Admin Zone (AZ)</button>
+    <div class="nav-group hidden" id="member-nav">
+      <span id="cp-text" style="color:#ffd700; font-weight:bold;">1,000 CP</span>
+      <span id="tier-text" style="color:#00e5ff; font-size:0.85rem;">[FREE]</span>
+      <button type="button" class="btn-gold" onclick="openM('modal-up')">등급 업그레이드</button>
+      <button type="button" class="btn-az" onclick="openM('modal-az')">Admin Zone (AZ)</button>
       <button type="button" onclick="logoutUser()">로그아웃</button>
     </div>
   </header>
 
-  <!-- 실시간 공지 바 -->
   <div class="status-bar">
-    <div id="notice-text">📢 공지 로딩 중...</div>
-    <div>5-GAME: <strong>TDS · TDX · TTD · RTD · LTD</strong> | 접속자: <span id="online-cnt">2</span>명</div>
+    <div id="notice-bar">📢 공지 로딩 중...</div>
+    <div>5-GAME: TDS · TDX · TTD · RTD · LTD | 올해 HCDC: <strong id="hcdc-bar" style="color:#ffd700;">TDS</strong></div>
   </div>
 
   <div class="container">
-
-    <!-- =================================================================== -->
-    <!-- 1. 로그인 / 회원가입 전 메인메뉴 (Landing View) -->
-    <!-- =================================================================== -->
-    <div id="landing-view">
+    <!-- 1. 로그인 전 메인화면 -->
+    <div id="view-landing">
       <div class="hero">
         <h1>Welcome to Commander Operation</h1>
-        <p>5대 타워 디펜스 초저지연 퀀트 전술 사령부 (100% Roblox ToS Safe)</p>
-        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="btn-primary" style="padding:12px 28px; font-size:1rem;" onclick="openModal('auth-modal')">
-            🚀 가입하기 / 로블록스 인증 시작
-          </button>
-          <button type="button" style="padding:12px 24px; font-size:1rem;" onclick="loginSuccess('Guest_Commander')">
-            👀 체험 모드로 바로 입장
-          </button>
+        <p style="color:#a0a0b5; margin-bottom:20px;">5대 타워 디펜스 초저지연 퀀트 전술 사령부</p>
+        <button type="button" class="btn-gold" style="padding:12px 24px; font-size:1rem;" onclick="openM('modal-auth')">가입하기 / 로블록스 인증</button>
+        <button type="button" style="padding:12px 20px; font-size:1rem; margin-left:8px;" onclick="enterDash('Guest_Cmd')">체험 입장</button>
+      </div>
+      <div class="grid-3">
+        <div class="card"><h2>커뮤니티 (Community)</h2><p style="color:#999;">비슷한 레벨 또는 프로 유저들과 전략을 공유하고 파티를 맺습니다.</p></div>
+        <div class="card"><h2>CP & 의견 거래소</h2><p style="color:#999;">업데이트 제안에 CALL / PUT 베팅 후 적중 시 +20% 수익을 배당받습니다.</p></div>
+        <div class="card"><h2>오퍼레이션 코드</h2><p style="color:#999;">C++ 복소평면 좌표 연산으로 5대 디펜스 게임을 실시간 지원합니다.</p></div>
+      </div>
+    </div>
+
+    <!-- 2. 로그인 후 대시보드 -->
+    <div id="view-dashboard" class="hidden">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="switchTab('comm', this)">Community</button>
+        <button type="button" class="tab-btn" onclick="switchTab('cmd', this)">Commanding</button>
+        <button type="button" class="tab-btn" onclick="switchTab('op', this)">의견 거래소</button>
+      </div>
+
+      <div id="tab-comm" class="sec active">
+        <div class="comm-box">
+          <div class="paywall" id="paywall-box">
+            <p style="color:#c77dff; font-weight:bold; margin-bottom:8px;">🔒 UPGRADE REQUIRED</p>
+            <h3 style="margin-bottom:14px;">결제를 해야 같이 대화를 나눌 수 있습니다.</h3>
+            <button type="button" class="btn-gold" onclick="openM('modal-up')">등급 업그레이드 / 삼성페이</button>
+          </div>
+          <h3>KST 실시간 커뮤니티</h3>
+          <div class="chat-log" id="chat-log"></div>
+          <input type="text" id="chat-in" placeholder="전술 메시지 입력..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <button type="button" class="btn-gold" onclick="sendChat()">전송</button>
         </div>
       </div>
 
-      <div class="grid-3">
+      <div id="tab-cmd" class="sec">
         <div class="card">
-          <h2>커뮤니티 (Community)</h2>
-          <p>자신과 비슷한 레벨 또는 상위 티어 유저들과 이야기를 나누며 경험부터 파티를 맺어 기지를 디펜스해보는 액티비티입니다.</p>
+          <h2>Commanding 단축키 매트릭스</h2>
+          <p style="color:#ccc; line-height:1.9;">
+            • <strong>[ECON-F]</strong> [M] 히든 업그레이드 타워핀<br>
+            • <strong>[CI]</strong> [O] 다음 웨이브 적 속성 & [I] 다중 라인 타겟팅 추천<br>
+            • <strong>[AC]</strong> [V] 퀀트 스킵 타이머 · 방치 마지노선 계산<br>
+            • <strong>[A1/HC]</strong> [Y] 지형 스캔 & [T] AI 공간 전술핀 + 음성 지시
+          </p>
         </div>
+      </div>
+
+      <div id="tab-op" class="sec">
         <div class="card">
-          <h2>CP & 의견 거래소 (CALL / PUT)</h2>
-          <p>TOP 3 업데이트 제안에 CP를 투자하고 채택 또는 기각 예측 적중 시 +20% 수익을 배당받습니다.</p>
+          <h2>의견 거래소 (CALL / PUT - 100 CP)</h2>
+          <div id="op-container" style="margin-top:12px;"></div>
         </div>
-        <div class="card">
-          <h2>오퍼레이션 코드 (Operation Code)</h2>
-          <p>디펜스 게임의 전술 데이터를 복소평면 좌표 연산으로 압축시켜 5개의 게임에서 실시간 실행하는 C++·Python 엔진입니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 설치 박스 -->
+  <footer style="max-width:1100px; margin:40px auto 20px; padding:24px; border-top:1px solid #2a2a36; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div style="font-family:'Times New Roman', serif; font-style:italic; font-size:1.4rem; color:#ffd700;">
+      CO <span style="font-family:sans-serif; font-style:normal; font-size:0.85rem; color:#888;">// Commander Operation Client</span>
+    </div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <a href="/download/win" download="CommanderOperation_Win.exe" class="dl-box">
+        <span style="font-size:1.5rem;">🪟</span>
+        <div>
+          <div style="font-weight:bold; color:#ffd700; font-size:0.95rem;">Windows 설치</div>
+          <div style="font-size:0.75rem; color:#999;">CommanderOperation_Win.exe</div>
+        </div>
+      </a>
+      <a href="/download/mac" download="CommanderOperation_Mac.dmg" class="dl-box">
+        <span style="font-size:1.5rem;">🍎</span>
+        <div>
+          <div style="font-weight:bold; color:#00e5ff; font-size:0.95rem;">Mac 설치</div>
+          <div style="font-size:0.75rem; color:#999;">CommanderOperation_Mac.dmg</div>
+        </div>
+      </a>
+    </div>
+  </footer>
+
+  <!-- 모달 1: 인증 -->
+  <div class="modal" id="modal-auth" onclick="if(event.target===this) closeM('modal-auth')">
+    <div class="modal-box">
+      <button type="button" class="close-btn" onclick="closeM('modal-auth')">✕</button>
+      <h3 style="color:#ffd700; margin-bottom:10px;">로블록스 계정 인증</h3>
+      <input type="text" id="nick-in" placeholder="로블록스 닉네임 입력" style="width:100%; margin-bottom:10px;" />
+      <p style="font-size:0.85rem; color:#aaa; margin-bottom:10px;">인증 코드: <strong style="color:#00e5ff;">CMD-OP-84920</strong></p>
+      <button type="button" class="btn-gold" style="width:100%;" onclick="completeAuth()">인증 완료 및 입장</button>
+    </div>
+  </div>
+
+  <!-- 모달 2: 업그레이드 -->
+  <div class="modal" id="modal-up" onclick="if(event.target===this) closeM('modal-up')">
+    <div class="modal-box">
+      <button type="button" class="close-btn" onclick="closeM('modal-up')">✕</button>
+      <h3 style="color:#ffd700; margin-bottom:12px;">등급 업그레이드 (삼성페이 지원)</h3>
