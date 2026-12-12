@@ -3,6 +3,7 @@ import com.sun.net.httpserver.HttpExchange;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -28,7 +29,7 @@ public class Homepage {
         telemetryHistory.add(new int[]{42, 18, 24});
         telemetryHistory.add(new int[]{58, 25, 33});
 
-        chatMessages.add(new String[]{"Talking with Pro (T.w.P)", "PODO_Advisor [👑 2026 HCDC CHAMPION | HC]", "RTD·LTD 다중 라인 맵은 [I] 추천 타겟팅으로 Strongest/First 분배가 핵심입니다."});
+        chatMessages.add(new String[]{"Talking with Pro (T.w.P)", "PODO_Advisor [2026 HCDC CHAMPION | HC]", "RTD·LTD 다중 라인 맵은 [I] 추천 타겟팅으로 Strongest/First 분배가 핵심입니다."});
         chatMessages.add(new String[]{"전략 & 컨설팅", "Tactician_K [AC]", "AC 퀀트 스킵 타이머([V]) 쓰니까 클리어 타임이 1분 이상 단축되네요!"});
         chatMessages.add(new String[]{"Helping Party (H.P.)", "VoidHunter [CI]", "하드코어 트리오 디펜스 커리큘럼 패스 1자리 남았습니다!"});
 
@@ -49,7 +50,7 @@ public class Homepage {
         }, 5, 5, TimeUnit.SECONDS);
 
         HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
-        server.createContext("/", ex -> send(ex, "text/html; charset=UTF-8", buildFullHtml()));
+        server.createContext("/", Homepage::serveIndex);
         server.createContext("/api/heartbeat", Homepage::heartbeat);
         server.createContext("/api/telemetry", Homepage::telemetry);
         server.createContext("/api/notice", Homepage::notice);
@@ -59,6 +60,18 @@ public class Homepage {
         server.setExecutor(Executors.newCachedThreadPool());
         server.start();
         System.out.println("CommanderOperation Server ONLINE on port " + PORT);
+    }
+
+    private static void serveIndex(HttpExchange ex) throws IOException {
+        Path p = Paths.get("index.html");
+        if (Files.exists(p)) {
+            byte[] b = Files.readAllBytes(p);
+            ex.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+            ex.sendResponseHeaders(200, b.length);
+            try (OutputStream os = ex.getResponseBody()) { os.write(b); }
+        } else {
+            send(ex, "text/plain; charset=UTF-8", "index.html 파일이 GitHub에 업로드되지 않았습니다.");
+        }
     }
 
     private static String parseParam(String body, String key) {
@@ -162,15 +175,4 @@ public class Homepage {
         ex.sendResponseHeaders(200, b.length);
         try (OutputStream os = ex.getResponseBody()) { os.write(b); }
     }
-
-    private static String buildFullHtml() {
-        String css = "<style>"
-            + "body{background:#06060a;color:#eef2f6;font-family:sans-serif;margin:0;overflow-x:hidden}"
-            + ".hdr{position:sticky;top:0;z-index:20;background:#0c0c14;border-bottom:1px solid #232332;padding:12px 24px;display:flex;justify-content:space-between;align-items:center}"
-            + ".logo{font-family:'Times New Roman',serif;font-style:italic;font-weight:bold;font-size:28px;color:#fff;cursor:pointer;transform:skewX(-8deg)}.logo:hover{color:#FFD700}"
-            + ".ntc{background:#221706;color:#ffd166;padding:8px 24px;font-family:monospace;font-size:13px;border-bottom:1px solid #553800;display:flex;justify-content:space-between}"
-            + ".gvg{background:linear-gradient(90deg,#1a0b2e,#3b0764,#1a0b2e);color:#00ffcc;padding:9px 24px;font-family:monospace;font-size:13px;font-weight:bold;border-bottom:1px solid #7e22ce;display:flex;justify-content:space-between;cursor:pointer}"
-            + ".nav{display:none;background:#0e0e16;padding:10px 24px;gap:10px;border-bottom:1px solid #232332;flex-wrap:wrap}.nav.on{display:flex}"
-            + ".pill{background:#1a1a26;color:#ccc;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer}.pill.sel,.pill:hover{background:#ff9900;color:#000}"
-            + ".wrap{max-width:860px;margin:34px auto;padding:0 20px 80px}"
-            + ".card{background:#11111a;border:1px solid #242436;border-radius:12px;padding:28px;margin-bottom:20px}";
+}
